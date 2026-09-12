@@ -45,6 +45,12 @@ config IOSCHED_MAPLE
 	---help---
 	  The Maple I/O Scheduler is based on Zen and SIO.
 
+config IOSCHED_ZEN
+	tristate "Zen I/O scheduler"
+	default y
+	---help---
+	  FCFS, dispatches are back-inserted, deadlines ensure fairness.
+
 choice
 	prompt "Default I/O scheduler"
 	default DEFAULT_CFQ
@@ -61,6 +67,9 @@ choice
 	config DEFAULT_MAPLE
 		bool "Maple" if IOSCHED_MAPLE=y
 
+	config DEFAULT_ZEN
+		bool "Zen" if IOSCHED_ZEN=y
+
 	config DEFAULT_NOOP
 		bool "No-op"
 
@@ -71,6 +80,7 @@ config DEFAULT_IOSCHED
 	default "deadline" if DEFAULT_DEADLINE
 	default "cfq" if DEFAULT_CFQ
 	default "maple" if DEFAULT_MAPLE
+	default "zen" if DEFAULT_ZEN
 	default "noop" if DEFAULT_NOOP
 
 endmenu

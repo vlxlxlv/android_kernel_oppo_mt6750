@@ -27,3 +27,4 @@ obj-$(CONFIG_BLK_DEV_INTEGRITY) += bio-integrity.o blk-integrity.o t10-pi.o
 
 
 obj-$(CONFIG_IOSCHED_MAPLE)	+= maple-iosched.o
+obj-$(CONFIG_IOSCHED_ZEN)	+= zen-iosched.o
