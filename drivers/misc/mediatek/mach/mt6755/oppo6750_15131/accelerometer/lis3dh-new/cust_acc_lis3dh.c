@@ -41,7 +41,7 @@ static int power(struct acc_hw *hw, unsigned int on, char *devname)
 /*---------------------------------------------------------------------------*/
 static struct acc_hw cust_acc_hw = {
     .i2c_num = 1,
-    .direction = 4,
+    .direction = 6,
     .power_id = MT65XX_POWER_NONE,  /*!< LDO is not used */
     .power_vol= VOL_DEFAULT,        /*!< LDO is not used */
     .firlen = 0, //old value 16              /*!< don't enable low pass fileter */
