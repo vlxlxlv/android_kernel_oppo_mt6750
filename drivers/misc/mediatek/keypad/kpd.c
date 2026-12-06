@@ -1138,6 +1138,10 @@ static int kpd_pdrv_probe(struct platform_device *pdev)
 		pr_err("kpd_pdrv_probe_irq_init node not exist!\r\n");
 	}
 	
+	mt_set_gpio_mode(GPIO_HOME, GPIO_MODE_00);
+	mt_set_gpio_dir(GPIO_HOME, GPIO_DIR_IN);
+	mt_set_gpio_pull_enable(GPIO_HOME, GPIO_PULL_ENABLE);
+	mt_set_gpio_pull_select(GPIO_HOME, GPIO_PULL_UP);
 	r = request_irq(home_irq, (irq_handler_t)kpd_home_eint, IRQF_TRIGGER_LOW, KPD_HOME_NAME,  NULL);
 	mt_eint_dump_status(intr[0]);
 	mt_eint_set_hw_debounce(intr[0], 32000);
