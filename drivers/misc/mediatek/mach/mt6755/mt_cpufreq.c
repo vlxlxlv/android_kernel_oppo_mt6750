@@ -118,21 +118,21 @@ ktime_t max[NR_SET_V_F];
 #define PLL_SETTLE_TIME         (20)
 
 #if defined(CONFIG_MTK_PMIC_CHIP_MT6353)
-/* for DVFS OPP table LL/FY */
-#define CPU_DVFS_FREQ0_LL   (1001000)	/* KHz */
-#define CPU_DVFS_FREQ1_LL    (910000)	/* KHz */
-#define CPU_DVFS_FREQ2_LL    (819000)	/* KHz */
+/* for DVFS OPP table LL/FY (safe OC to 1144 MHz @ 1.15V) */
+#define CPU_DVFS_FREQ0_LL   (1144000)	/* KHz */
+#define CPU_DVFS_FREQ1_LL   (1014000)	/* KHz */
+#define CPU_DVFS_FREQ2_LL    (871000)	/* KHz */
 #define CPU_DVFS_FREQ3_LL    (689000)	/* KHz */
 #define CPU_DVFS_FREQ4_LL    (598000)	/* KHz */
 #define CPU_DVFS_FREQ5_LL    (494000)	/* KHz */
 #define CPU_DVFS_FREQ6_LL    (338000)	/* KHz */
 #define CPU_DVFS_FREQ7_LL    (156000)	/* KHz */
 
-/* for DVFS OPP table L/FY */
-#define CPU_DVFS_FREQ0_L    (1508000)	/* KHz */
-#define CPU_DVFS_FREQ1_L    (1430000)	/* KHz */
-#define CPU_DVFS_FREQ2_L    (1352000)	/* KHz */
-#define CPU_DVFS_FREQ3_L    (1196000)	/* KHz */
+/* for DVFS OPP table L/FY (safe OC to 1703 MHz @ 1.175V) */
+#define CPU_DVFS_FREQ0_L    (1703000)	/* KHz */
+#define CPU_DVFS_FREQ1_L    (1573000)	/* KHz */
+#define CPU_DVFS_FREQ2_L    (1430000)	/* KHz */
+#define CPU_DVFS_FREQ3_L    (1287000)	/* KHz */
 #define CPU_DVFS_FREQ4_L    (1027000)	/* KHz */
 #define CPU_DVFS_FREQ5_L    (871000)	/* KHz */
 #define CPU_DVFS_FREQ6_L    (663000)	/* KHz */
@@ -643,9 +643,9 @@ static struct mt_cpu_freq_info opp_tbl_little_e2_0[] = {
 
 /* CPU LEVEL 0 of L, FY segment */
 static struct mt_cpu_freq_info opp_tbl_big_e1_0[] = {
-	OP(CPU_DVFS_FREQ0_L, 115000),
-	OP(CPU_DVFS_FREQ1_L, 111250),
-	OP(CPU_DVFS_FREQ2_L, 107500),
+	OP(CPU_DVFS_FREQ0_L, 117500),
+	OP(CPU_DVFS_FREQ1_L, 113750),
+	OP(CPU_DVFS_FREQ2_L, 110000),
 	OP(CPU_DVFS_FREQ3_L, 100000),
 	OP(CPU_DVFS_FREQ4_L, 96875),
 	OP(CPU_DVFS_FREQ5_L, 93750),
