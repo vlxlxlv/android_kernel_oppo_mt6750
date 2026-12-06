@@ -400,10 +400,9 @@ void kpd_auto_test_for_factorymode(void)
 }
 
 /********************************************************************/
-#ifdef VENDOR_EDIT
-//Modified By Tong.Han@Bsp.Group.Tp remove POWER_KEY_LONG_PRESS_RESET FUNC,2016-3-10
+#if 0 // Re-enable hardware long-press power force reboot (CONFIG_KPD_PMIC_LPRST_TD)
 #undef CONFIG_KPD_PMIC_LPRST_TD
-#endif/*VENDOR_EDIT*/
+#endif
 
 void long_press_reboot_function_setting(void)
 {
