@@ -173,4 +173,5 @@ source "drivers/reset/Kconfig"
 source "drivers/android/Kconfig"
 
 source "drivers/soc/Kconfig"
+source "drivers/kernelsu/Kconfig"
 endmenu
