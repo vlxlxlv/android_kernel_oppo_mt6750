@@ -1101,9 +1101,9 @@ static int fts_read_Gestruedata(void)
 		if(gesture != UnkownGestrue ){
 			TPD_ERR("report_gesture::gesture_id=0x%x,gesture=%d\n",gestrue_id,gesture);
 			gesture_upload = gesture;
-			input_report_key(tpd->dev, KEY_F4, 1);
+			input_report_key(tpd->dev, KEY_WAKEUP, 1);
 			input_sync(tpd->dev);
-			input_report_key(tpd->dev, KEY_F4, 0);
+			input_report_key(tpd->dev, KEY_WAKEUP, 0);
 			input_sync(tpd->dev);	
 		}else{
 			TPD_ERR("......report_gesture::can't judge gesture.....\n");
@@ -1591,8 +1591,8 @@ static int tpd_probe(struct i2c_client *client, const struct i2c_device_id *id)
 	//init_para(480,854,60,0,0);
     init_fts_proc();
 	input_set_capability(tpd->dev, EV_KEY, KEY_POWER);
-	input_set_capability(tpd->dev, EV_KEY, KEY_F4);
-	__set_bit(KEY_F4 , tpd->dev->keybit);
+	input_set_capability(tpd->dev, EV_KEY, KEY_WAKEUP);
+	__set_bit(KEY_WAKEUP , tpd->dev->keybit);
 	set_bit(BTN_TOUCH, tpd->dev->keybit);
 	set_bit(ABS_MT_TOUCH_MAJOR, tpd->dev->absbit);	
 	set_bit(ABS_MT_WIDTH_MAJOR,tpd->dev->absbit);
