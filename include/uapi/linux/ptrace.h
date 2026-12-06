@@ -55,6 +55,9 @@
 
 #define PTRACE_PEEKSIGINFO	0x4209
 
+#define PTRACE_GETSIGMASK	0x420a
+#define PTRACE_SETSIGMASK	0x420b
+
 struct ptrace_peeksiginfo_args {
 	__u64 off;	/* from which siginfo to start */
 	__u32 flags;
