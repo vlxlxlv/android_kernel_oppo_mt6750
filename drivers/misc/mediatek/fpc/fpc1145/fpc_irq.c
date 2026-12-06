@@ -619,7 +619,7 @@ static int fpc_irq_platform_init(fpc_irq_data_t *fpc_irq_data, fpc_irq_pdata_t *
 {
 	int error = 0;
 
-#ifndef VENDOR_EDIT //Haitao.Zhou@Prd.BaseDrv, 2015/04/21 
+#if 1 // Enable GPIO18/EINT setup for FPC1145
 	
 	// set irq gpio
   	error = mt_set_gpio_mode(pdata->irq_gpio, GPIO_MODE_00);
