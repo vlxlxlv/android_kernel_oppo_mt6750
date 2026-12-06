@@ -326,7 +326,7 @@ static void __exit tpd_device_exit(void);
 static int tpd_probe(struct platform_device *pdev);
 static int tpd_remove(struct platform_device *pdev);
 
-#ifndef CONFIG_HAS_EARLYSUSPEND
+#if !defined(CONFIG_HAS_EARLYSUSPEND) || defined(CONFIG_PM_AUTOSLEEP)
 static int tpd_suspend_flag = 0;
 #endif
 extern void tpd_button_init(void);
@@ -351,7 +351,7 @@ static const struct of_device_id touch_of_match[] = {
 };
 #endif
 #endif
-#ifndef CONFIG_HAS_EARLYSUSPEND
+#if !defined(CONFIG_HAS_EARLYSUSPEND) || defined(CONFIG_PM_AUTOSLEEP)
 struct dev_pm_ops tpd_pm_ops = {
 	.suspend = NULL,
 	.resume = NULL,
@@ -363,7 +363,7 @@ static struct platform_driver tpd_driver = {
 	.probe = tpd_probe,
 	.driver = {
 		   .name = TPD_DEVICE,		   	
-#ifndef CONFIG_HAS_EARLYSUSPEND
+#if !defined(CONFIG_HAS_EARLYSUSPEND) || defined(CONFIG_PM_AUTOSLEEP)
 		   .pm = &tpd_pm_ops,
 #endif
 		   	.owner = THIS_MODULE,
@@ -377,7 +377,7 @@ static struct platform_driver tpd_driver = {
 static struct tpd_driver_t *g_tpd_drv = NULL;
 
 /*20091105, Kelvin, re-locate touch screen driver to earlysuspend*/
-#ifdef CONFIG_HAS_EARLYSUSPEND
+#if defined(CONFIG_HAS_EARLYSUSPEND) && !defined(CONFIG_PM_AUTOSLEEP)
 #ifndef CONFIG_MTK_FPGA
 static struct early_suspend MTK_TS_early_suspend_handler = {
 	.level = EARLY_SUSPEND_LEVEL_STOP_DRAWING - 1,
@@ -513,7 +513,7 @@ static int tpd_probe(struct platform_device *pdev)
 		touch_type = 0;
 		TPD_DMESG("Generic touch panel driver\n");
 	}
-#ifdef CONFIG_HAS_EARLYSUSPEND
+#if defined(CONFIG_HAS_EARLYSUSPEND) && !defined(CONFIG_PM_AUTOSLEEP)
 	MTK_TS_early_suspend_handler.suspend = g_tpd_drv->suspend;
 	MTK_TS_early_suspend_handler.resume = g_tpd_drv->resume;
 	register_early_suspend(&MTK_TS_early_suspend_handler);
@@ -605,7 +605,7 @@ static int tpd_probe(struct platform_device *pdev)
 			return 0;
 		}
 	}
-#ifdef CONFIG_HAS_EARLYSUSPEND
+#if defined(CONFIG_HAS_EARLYSUSPEND) && !defined(CONFIG_PM_AUTOSLEEP)
 #ifndef CONFIG_MTK_FPGA
 	MTK_TS_early_suspend_handler.suspend = g_tpd_drv->suspend;
 	MTK_TS_early_suspend_handler.resume = g_tpd_drv->resume;
@@ -691,7 +691,7 @@ static int tpd_probe(struct platform_device *pdev)
 static int tpd_remove(struct platform_device *pdev)
 {
 	input_unregister_device(tpd->dev);
-#ifdef CONFIG_HAS_EARLYSUSPEND
+#if defined(CONFIG_HAS_EARLYSUSPEND) && !defined(CONFIG_PM_AUTOSLEEP)
 #ifndef CONFIG_MTK_FPGA
 #ifdef CONFIG_EARLYSUSPEND
 	unregister_early_suspend(&MTK_TS_early_suspend_handler);
@@ -726,7 +726,7 @@ static void __exit tpd_device_exit(void)
 	TPD_DMESG("MediaTek touch panel driver exit\n");
 	/* input_unregister_device(tpd->dev); */
 	platform_driver_unregister(&tpd_driver);
-#ifdef CONFIG_HAS_EARLYSUSPEND
+#if defined(CONFIG_HAS_EARLYSUSPEND) && !defined(CONFIG_PM_AUTOSLEEP)
 #ifndef CONFIG_MTK_FPGA
 #ifdef CONFIG_EARLYSUSPEND
 	unregister_early_suspend(&MTK_TS_early_suspend_handler);
