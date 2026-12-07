@@ -102,7 +102,7 @@ static const unsigned char LCD_MODULE_ID = 0x00;
 #endif
 
 
-static inline int LM3630A_Write_Byte(unsigned char a, unsigned char v) { return 0; }
+extern int LM3630A_Write_Byte(kal_uint8 addr, kal_uint8 value);
 extern int LCMPower_Write_Byte(kal_uint8 addr,  kal_uint8 value);
 
 #ifdef VENDOR_EDIT/* OPPO 2016-01-29 sjc Modify for charging */
@@ -606,8 +606,8 @@ static void lcm_init(void)
 	LM3630A_Write_Byte(0x05,0x14);
 	LM3630A_Write_Byte(0x06,0x14);
 
-	//LM3630A_Write_Byte(0x03,0xFF);//Bank Level
-	//LM3630A_Write_Byte(0x04,0xFF);//Bank Level
+	LM3630A_Write_Byte(0x03,0xFF);//Bank Level
+	LM3630A_Write_Byte(0x04,0xFF);//Bank Level
 }
 
 

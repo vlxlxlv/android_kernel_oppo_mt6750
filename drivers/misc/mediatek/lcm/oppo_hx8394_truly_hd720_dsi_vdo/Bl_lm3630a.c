@@ -77,6 +77,10 @@ bool cabc_set_flag = true;
 #define I2C_ID_NAME "LM3630A"
 static struct i2c_board_info __initdata BL_board_info = {I2C_BOARD_INFO(I2C_ID_NAME, LM3630A_SLAVE_ADDR_WRITE>>1)};
 static struct i2c_client *I2C_LM3630A = NULL;
+static const struct of_device_id lm3630a_of_match[] = {
+	{ .compatible = "mediatek,i2c_lm3630a" },
+	{ }
+};
 static const struct i2c_device_id DeviceId[] = {
 	{ I2C_ID_NAME, 0 },
 	{ }
@@ -97,6 +101,7 @@ static struct i2c_driver BL_I2C_driver = {
 	.driver		= {
 		.owner	= THIS_MODULE,
 		.name	= "Black light",
+		.of_match_table = lm3630a_of_match,
 	},
 
 };
