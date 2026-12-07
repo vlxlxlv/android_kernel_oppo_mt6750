@@ -477,3 +477,36 @@
 		status = "okay";
 	};
 };
+
+&pio {
+	nxpspa_i2s_pins: nxpspa_i2s_pins {
+		pins_i2s3 {
+			pins = <PINMUX_GPIO26__FUNC_I2S3_BCK>,
+			       <PINMUX_GPIO27__FUNC_I2S3_LRCK>,
+			       <PINMUX_GPIO28__FUNC_I2S3_DO>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+		pins_i2s0_di {
+			pins = <PINMUX_GPIO75__FUNC_I2S0_DI>;
+			slew-rate = <0>;
+			bias-pull-up = <00>;
+		};
+		pins_tfa_rst {
+			pins = <PINMUX_GPIO85__FUNC_GPIO85>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+};
+
+&i2c0 {
+	tfa9890@35 {
+		compatible = "mediatek,tfa9890";
+		reg = <0x35>;
+		rst-gpio = <&pio 85 0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&nxpspa_i2s_pins>;
+		status = "okay";
+	};
+};

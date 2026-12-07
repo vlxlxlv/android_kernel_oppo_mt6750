@@ -170,3 +170,4 @@ obj-$(CONFIG_MTK_TINYSYS_SCP_SUPPORT) += audio_ipi/
 obj-$(CONFIG_USB)	+= usb_boost/
 obj-$(CONFIG_RT_REGMAP) += rt-regmap/
 obj-$(CONFIG_FPC_FINGERPRINT) += fpc/
+obj-$(CONFIG_MTK_SOUND) += smartpa/

@@ -121,6 +121,7 @@ source "drivers/misc/mediatek/dum-char/Kconfig"
 source "drivers/misc/mediatek/nand/Kconfig"
 source "drivers/misc/mediatek/partition/Kconfig"
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # Storage
 
 menu "Power, PMIC, Battery & Low Power related configs"
@@ -177,6 +178,7 @@ source "drivers/misc/mediatek/pmic_wrap/Kconfig"
 source "drivers/misc/mediatek/power/Kconfig"
 source "drivers/misc/mediatek/thermal/Kconfig"
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # Power
 
 menu "MultiMedia, Display, Camera related configs"
@@ -239,6 +241,7 @@ source "drivers/misc/mediatek/sync/Kconfig"
 source "drivers/misc/mediatek/videocodec/Kconfig"
 source "drivers/misc/mediatek/video/Kconfig"
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # MM
 
 menu "Sensors"
@@ -259,6 +262,7 @@ config MTK_SENSORS_1_0
 
 source "drivers/misc/mediatek/sensors-1.0/Kconfig"
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # Sensors
 
 
@@ -275,6 +279,7 @@ source "drivers/misc/mediatek/eccci/Kconfig"
 source "drivers/misc/mediatek/nfc/Kconfig"
 source "drivers/misc/mediatek/ssw/Kconfig"
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # CONN
 
 menu "Other Peripherals"
@@ -317,6 +322,7 @@ source "drivers/misc/mediatek/usb_c/Kconfig"
 source "drivers/misc/mediatek/vibrator/Kconfig"
 source "drivers/misc/mediatek/xhci/Kconfig"
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # Peripheral
 
 menu "Performance, Power, and Thermal"
@@ -333,6 +339,7 @@ config GATOR
 	help
 	  Gator module for ARM's Streamline Performance Analyzer
 
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu  # PPT
 
 menu "Misc configs"
@@ -451,6 +458,7 @@ config MTK_DM_VERITY_OFF
 	default n
 
 source "drivers/misc/mediatek/fpc/Kconfig"
+source "drivers/misc/mediatek/smartpa/Kconfig"
 endmenu    # Misc
 
 endif
