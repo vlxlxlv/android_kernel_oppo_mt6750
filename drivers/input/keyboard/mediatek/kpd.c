@@ -801,7 +801,6 @@ static irqreturn_t kpd_home_irq_handler(int irq, void *dev_id)
 		return IRQ_HANDLED;
 
 	val = gpio_get_value(kpd_home_gpio);
-	irq_set_irq_type(irq, val ? IRQ_TYPE_LEVEL_LOW : IRQ_TYPE_LEVEL_HIGH);
 	/* Active-low: 0 = pressed, 1 = released */
 	input_report_key(kpd_input_dev, KEY_HOME, !val);
 	input_sync(kpd_input_dev);
@@ -839,7 +838,7 @@ static void kpd_home_key_init(void)
 
 	__set_bit(KEY_HOME, kpd_input_dev->keybit);
 	ret = request_threaded_irq(kpd_home_irq, NULL, kpd_home_irq_handler,
-				   IRQF_TRIGGER_LOW | IRQF_ONESHOT, "kpd_home", NULL);
+				   IRQF_TRIGGER_RISING | IRQF_TRIGGER_FALLING | IRQF_ONESHOT, "kpd_home", NULL);
 	if (ret) {
 		kpd_info("home_key: request_threaded_irq failed (%d)\n", ret);
 		return;
