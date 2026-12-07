@@ -39,8 +39,9 @@ void *ion_heap_map_kernel(struct ion_heap *heap,
 	struct page **tmp = pages;
 
 	if (!pages) {
-		IONMSG("%s vmalloc failed pages is null.\n", __func__);
-		return NULL;
+		IONMSG("%s vmalloc failed pages is null.
+", __func__);
+		return ERR_PTR(-ENOMEM);
 	}
 
 	if (buffer->flags & ION_FLAG_CACHED)
