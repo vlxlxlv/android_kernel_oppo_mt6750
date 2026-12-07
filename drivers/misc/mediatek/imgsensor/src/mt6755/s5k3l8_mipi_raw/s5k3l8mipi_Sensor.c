@@ -66,7 +66,7 @@ extern struct mutex sensor_eeprom_lock;
 #define PFX "S5K3L8_camera_sensor"
 #define LOG_1 LOG_INF("S5K3L8,MIPI 4LANE\n")
 #define LOG_2 LOG_INF("preview revise to capture size; video 4192*3104@30fps,1260Mbps/lane; capture 13M@30fps,1260Mbps/lane\n")
-#define LOG_INF(format, args...)	xlog_printk(ANDROID_LOG_INFO   , PFX, "[%s] " format, __FUNCTION__, ##args)
+#define LOG_INF(format, args...)	pr_debug(PFX "[%s] " format, __func__, ##args)
 #define LOGE(format, args...)   pr_err( PFX, "[%s] " format, __FUNCTION__, ##args)
 #define BPC_OFF 
 
