@@ -495,7 +495,6 @@ verify:
 		return bh;
 	put_bh(bh);
 	return NULL;
-out:
 	put_bh(bh);
 	return ERR_PTR(err);
 }

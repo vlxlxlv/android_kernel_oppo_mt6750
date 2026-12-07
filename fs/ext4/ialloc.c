@@ -186,7 +186,6 @@ verify:
 	ext4_unlock_group(sb, block_group);
 	set_buffer_verified(bh);
 	return bh;
-out:
 	put_bh(bh);
 	return NULL;
 }
