@@ -15,6 +15,8 @@
  */
 
 #include "kpd.h"
+#include <linux/of_gpio.h>
+#include <linux/gpio.h>
 #include <linux/wakelock.h>
 #include <linux/of.h>
 #include <linux/of_address.h>
@@ -786,6 +788,66 @@ void kpd_get_dts_info(struct device_node *node)
 		  kpd_dts_data.kpd_key_debounce, kpd_dts_data.kpd_sw_pwrkey, kpd_dts_data.kpd_hw_pwrkey,
 		  kpd_dts_data.kpd_hw_rstkey, kpd_dts_data.kpd_sw_rstkey);
 }
+
+/* Physical Home Key EINT support (OPPO A1601 GPIO22/EINT22) */
+static int kpd_home_gpio = -1;
+static unsigned int kpd_home_irq;
+
+static irqreturn_t kpd_home_irq_handler(int irq, void *dev_id)
+{
+	int val;
+
+	if (kpd_home_gpio < 0 || !kpd_input_dev)
+		return IRQ_HANDLED;
+
+	val = gpio_get_value(kpd_home_gpio);
+	irq_set_irq_type(irq, val ? IRQ_TYPE_LEVEL_LOW : IRQ_TYPE_LEVEL_HIGH);
+	/* Active-low: 0 = pressed, 1 = released */
+	input_report_key(kpd_input_dev, KEY_HOME, !val);
+	input_sync(kpd_input_dev);
+	return IRQ_HANDLED;
+}
+
+static void kpd_home_key_init(void)
+{
+	struct device_node *node;
+	u32 debounce[2] = { 0, 32000 };
+	int ret;
+
+	node = of_find_compatible_node(NULL, NULL, "mediatek,home_key-eint");
+	if (!node)
+		return;
+
+	kpd_home_gpio = of_get_named_gpio(node, "home-gpio", 0);
+	if (kpd_home_gpio < 0) {
+		kpd_info("home_key: failed to get home-gpio (%d)\n", kpd_home_gpio);
+		return;
+	}
+
+	ret = gpio_request_one(kpd_home_gpio, GPIOF_IN, "kpd_home_gpio");
+	if (ret < 0)
+		kpd_info("home_key: gpio_request_one(%d) returned %d, continuing\n", kpd_home_gpio, ret);
+
+	of_property_read_u32_array(node, "debounce", debounce, ARRAY_SIZE(debounce));
+	gpio_set_debounce(kpd_home_gpio, debounce[1]);
+
+	kpd_home_irq = irq_of_parse_and_map(node, 0);
+	if (!kpd_home_irq) {
+		kpd_info("home_key: failed to map irq\n");
+		return;
+	}
+
+	__set_bit(KEY_HOME, kpd_input_dev->keybit);
+	ret = request_threaded_irq(kpd_home_irq, NULL, kpd_home_irq_handler,
+				   IRQF_TRIGGER_LOW | IRQF_ONESHOT, "kpd_home", NULL);
+	if (ret) {
+		kpd_info("home_key: request_threaded_irq failed (%d)\n", ret);
+		return;
+	}
+	kpd_info("home_key: initialized gpio=%d irq=%u debounce=%u\n",
+		 kpd_home_gpio, kpd_home_irq, debounce[1]);
+}
+
 static int kpd_pdrv_probe(struct platform_device *pdev)
 {
 
@@ -933,6 +995,7 @@ static int kpd_pdrv_probe(struct platform_device *pdev)
 		kpd_delete_attr(&kpd_pdrv.driver);
 		return err;
 	}
+	kpd_home_key_init();
 	kpd_info("%s Done\n", __func__);
 	return 0;
 }
