@@ -21,7 +21,7 @@
 #include <linux/types.h>
 #include <linux/poll.h>
 #include <linux/sort.h>
-#include <mt_spi.h>
+/* #include <mt_spi.h> */
 #include <linux/gpio.h>
 
 #include "fpc_spi.h"
