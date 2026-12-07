@@ -42,8 +42,8 @@ extern unsigned int pmic_config_interface(unsigned int RegNum, unsigned int val,
 #endif
 
 
-extern int set_chr_boost_current_limit(unsigned int current_limit);
-extern int set_chr_enable_otg(unsigned int enable);
+static inline int set_chr_boost_current_limit(unsigned int current_limit) { return 0; }
+static inline int set_chr_enable_otg(unsigned int enable) { return 0; }
 
 
 
