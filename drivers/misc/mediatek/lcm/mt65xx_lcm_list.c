@@ -1045,6 +1045,24 @@ LCM_DRIVER *lcm_driver_list[] = {
 #if defined(AUO_WUXGA_DSI_VDO)
 	&auo_wuxga_dsi_vdo_lcm_drv,
 #endif
+#if defined(OPPO_HX8394_TIANMA_HD720_DSI_VDO)
+	&oppo_hx8394_tianma_hd720_dsi_vdo_lcm_drv,
+#endif
+#if defined(OPPO_HX8394_TRULY_HD720_DSI_VDO)
+	&oppo_hx8394_truly_hd720_dsi_vdo_lcm_drv,
+#endif
+#if defined(OPPO_HX8394_TRULY_G5D_HD720_DSI_VDO)
+	&oppo_hx8394_truly_g5d_hd720_dsi_vdo_lcm_drv,
+#endif
+#if defined(OPPO_HX8394_TRULY_CPT_HD720_DSI_VDO)
+	&oppo_hx8394_truly_cpt_hd720_dsi_vdo_lcm_drv,
+#endif
+#if defined(OPPO_NT35521S_TRULY_G5D_HD720_DSI_VDO)
+	&oppo_nt35521s_truly_g5d_hd720_dsi_vdo_lcm_drv,
+#endif
+#if defined(OPPO_NT35521S_BOE_HD720_DSI_VDO)
+	&oppo_nt35521s_boe_hd720_dsi_vdo_lcm_drv,
+#endif
 };
 
 unsigned char lcm_name_list[][128] = {

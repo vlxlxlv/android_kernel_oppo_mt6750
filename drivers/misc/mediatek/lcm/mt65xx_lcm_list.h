@@ -276,4 +276,10 @@ extern LCM_DRIVER ili9881c_hd_dsi_vdo_ilitek_nt50358_3lane_lcm_drv;
 extern void mdelay(unsigned long msec);
 #endif
 
+extern LCM_DRIVER oppo_hx8394_tianma_hd720_dsi_vdo_lcm_drv;
+extern LCM_DRIVER oppo_hx8394_truly_hd720_dsi_vdo_lcm_drv;
+extern LCM_DRIVER oppo_hx8394_truly_g5d_hd720_dsi_vdo_lcm_drv;
+extern LCM_DRIVER oppo_hx8394_truly_cpt_hd720_dsi_vdo_lcm_drv;
+extern LCM_DRIVER oppo_nt35521s_truly_g5d_hd720_dsi_vdo_lcm_drv;
+extern LCM_DRIVER oppo_nt35521s_boe_hd720_dsi_vdo_lcm_drv;
 #endif
