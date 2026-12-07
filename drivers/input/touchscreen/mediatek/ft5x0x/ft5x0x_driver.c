@@ -764,10 +764,14 @@ static int tpd_local_init(void)
 
 	TPD_DMESG("Focaltech FT5x0x I2C Touchscreen Driver...\n");
 	tpd->reg = regulator_get(tpd->tpd_dev, "vtouch");
-	retval = regulator_set_voltage(tpd->reg, 2800000, 2800000);
-	if (retval != 0) {
-		TPD_DMESG("Failed to set reg-vgp6 voltage: %d\n", retval);
-		return -1;
+	if (!IS_ERR(tpd->reg)) {
+		retval = regulator_set_voltage(tpd->reg, 2800000, 2800000);
+		if (retval != 0) {
+			TPD_DMESG("Failed to set reg-vgp6 voltage: %d\n", retval);
+			return -1;
+		}
+	} else {
+		tpd->reg = NULL;
 	}
 	if (i2c_add_driver(&tpd_i2c_driver) != 0) {
 		TPD_DMESG("unable to add i2c driver.\n");
