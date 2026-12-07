@@ -361,6 +361,7 @@ static void tpd_up(int x, int y)
 	}
 }
 
+#ifdef CONFIG_TPD_HAVE_CALIBRATION
 /*Coordination mapping*/
 static void tpd_calibrate_driver(int *x, int *y)
 {
@@ -370,6 +371,7 @@ static void tpd_calibrate_driver(int *x, int *y)
 	*y = ((tpd_def_calmat[3] * (*x)) + (tpd_def_calmat[4] * (*y)) + (tpd_def_calmat[5])) >> 12;
 	*x = tx;
 }
+#endif
 
 static int tpd_touchinfo(struct touch_info *cinfo, struct touch_info *pinfo)
 {

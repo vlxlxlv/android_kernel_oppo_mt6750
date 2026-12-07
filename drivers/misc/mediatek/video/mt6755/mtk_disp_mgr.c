@@ -1330,8 +1330,7 @@ static int _ioctl_frame_config_310(unsigned long arg)
 		return -ENOMEM;
 
 	if (copy_from_user(cfg310, (void __user *)arg, sizeof(*cfg310))) {
-		pr_err([FB Driver]: copy_from_user 310 failed!
-);
+		pr_err("[FB Driver]: copy_from_user 310 failed!\n");
 		kfree(cfg310);
 		return -EFAULT;
 	}
