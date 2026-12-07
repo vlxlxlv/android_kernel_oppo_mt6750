@@ -229,6 +229,13 @@ static long devinfo_ioctl(struct file *file, unsigned int cmd, unsigned long arg
  *	 None
  *
  ******************************************************************************/
+static char *devinfo_devnode(struct device *dev, umode_t *mode)
+{
+	if (mode)
+		*mode = 0666;
+	return NULL;
+}
+
 static int __init devinfo_init(void)
 {
 	int ret = 0;
@@ -249,6 +256,7 @@ static int __init devinfo_init(void)
 		unregister_chrdev_region(devinfo_dev, 1);
 		return ret;
 	}
+	devinfo_class->devnode = devinfo_devnode;
 	/* initialize the device structure and register the device	*/
 	cdev_init(&devinfo_cdev, &devinfo_fops);
 	devinfo_cdev.owner = THIS_MODULE;
