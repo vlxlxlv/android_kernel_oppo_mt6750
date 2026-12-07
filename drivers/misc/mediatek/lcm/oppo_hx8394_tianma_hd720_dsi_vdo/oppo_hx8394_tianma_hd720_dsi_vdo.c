@@ -362,6 +362,9 @@ static void lcm_init_power(void)
 	MDELAY(2);
 	mt_set_gpio_out(GPIO_LCM_RESET_PIN, GPIO_OUT_ONE);
 	MDELAY(52);
+	mt_set_gpio_mode(LCD_BL_EN, GPIO_MODE_00);
+	mt_set_gpio_dir(LCD_BL_EN, GPIO_DIR_OUT);
+	mt_set_gpio_out(LCD_BL_EN, GPIO_OUT_ONE);
 }
 
 static void lcm_suspend_power(void)
