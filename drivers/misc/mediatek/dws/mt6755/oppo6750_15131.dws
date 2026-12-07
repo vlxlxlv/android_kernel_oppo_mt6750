@@ -440,16 +440,16 @@
                 <ies>true</ies>
             </gpio21>
             <gpio22>
-                <eint_mode>false</eint_mode>
-                <def_mode>4</def_mode>
+                <eint_mode>true</eint_mode>
+                <def_mode>0</def_mode>
                 <mode_arr>11111111</mode_arr>
                 <inpull_en>true</inpull_en>
-                <inpull_selhigh>false</inpull_selhigh>
-                <def_dir>OUT</def_dir>
+                <inpull_selhigh>true</inpull_selhigh>
+                <def_dir>IN</def_dir>
                 <in>true</in>
-                <out>true</out>
+                <out>false</out>
                 <out_high>false</out_high>
-                <varName0>GPIO_FP_RST_PIN</varName0>
+                <varName0>GPIO_HOME_PIN</varName0>
                 <smt>false</smt>
                 <ies>true</ies>
             </gpio22>

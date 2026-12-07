@@ -437,3 +437,14 @@
 		status = "okay";
 	};
 };
+
+/ {
+	home_key: home_key {
+		compatible = "mediatek,home_key-eint";
+		home-gpio = <&pio 22 0>;
+		interrupt-parent = <&eintc>;
+		interrupts = <22 IRQ_TYPE_LEVEL_LOW>;
+		debounce = <22 32000>;
+		status = "okay";
+	};
+};
