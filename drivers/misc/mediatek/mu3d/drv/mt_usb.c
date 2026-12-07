@@ -337,6 +337,8 @@ bool usb_cable_connected(void)
 		os_printk(K_INFO, "%s vbus_exist=%d type=%d\n", __func__, vbus_exist, chg_type);
 		if (!vbus_exist)
 			connected = false;
+		else if (!connected && chg_type != STANDARD_CHARGER)
+			connected = true;
 	}
 
 	/* CMODE CHECK */

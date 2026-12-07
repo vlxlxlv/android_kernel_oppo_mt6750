@@ -1483,7 +1483,7 @@ static int musb_gadget_vbus_draw(struct usb_gadget *gadget, unsigned mA)
 	return usb_phy_set_power(musb->xceiv, mA);
 }
 
-static int usb_rdy;		/* default value 0 */
+static int usb_rdy = 1;		/* ready by default for A1601 */
 static struct delayed_work mu3d_clk_off_work;
 static struct musb *mu3d_clk_off_musb;
 static void do_mu3d_clk_off_work(struct work_struct *work)
@@ -1531,6 +1531,7 @@ static int musb_gadget_pullup(struct usb_gadget *gadget, int is_on)
 	pm_runtime_put(musb->controller);
 	if (is_usb_rdy() == false && is_on) {
 		set_usb_rdy();
+		mt_usb_connect();
 		if (!is_otg_enabled(musb)) {
 #define MY_DELAY 2000
 			INIT_DELAYED_WORK(&mu3d_clk_off_work, do_mu3d_clk_off_work);
