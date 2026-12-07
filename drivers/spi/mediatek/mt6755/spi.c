@@ -516,6 +516,9 @@ void spi_detach_irq_tee(void)
 }
 #endif
 
+struct clk *globle_spi_clk;
+EXPORT_SYMBOL(globle_spi_clk);
+
 static void spi_gpio_set(struct mt_spi_t *ms)
 {
 	/* mt_set_gpio_mode(GPIO_SPI_CS_PIN, GPIO_SPI_CS_PIN_M_SPI_CS_N); */
@@ -1548,6 +1551,8 @@ static int mt_spi_probe(struct platform_device *pdev)
 		}
 #if !defined(CONFIG_MTK_CLKMGR)
 		ms->clk_main = devm_clk_get(&pdev->dev, "main");
+	if (!IS_ERR(ms->clk_main))
+		globle_spi_clk = ms->clk_main;
 		if (IS_ERR(ms->clk_main)) {
 			dev_err(&pdev->dev,
 				"cannot get spi main clock or dma clock. main clk err : %ld .\n",
