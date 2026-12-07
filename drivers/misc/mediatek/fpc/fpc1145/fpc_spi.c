@@ -23,6 +23,8 @@
 #include <linux/sort.h>
 #include <mt_spi.h>
 #include <linux/gpio.h>
+#include <linux/of.h>
+#include <linux/of_gpio.h>
 
 #include "fpc_spi.h"
 
@@ -31,14 +33,16 @@ MODULE_AUTHOR("Fingerprint Cards AB <tech@fingerprints.com>");
 MODULE_DESCRIPTION("FPC1020 touch sensor driver.");
 
 #define FPC_DEBUG  printk("%s\n", __func__)
-#define FPC1020_IRQ_GPIO        GPIO_FPC_EINT_PIN//GPIO14
-#define FPC1020_RESET_GPIO      GPIO_FPC_RESET_PIN//GPIO145
-#define FPC1020_CS_GPIO         GPIO_FPC_CS_PIN//GPIO169
+static int fpc1020_irq_gpio_num = -1;
+#define FPC1020_IRQ_GPIO        fpc1020_irq_gpio_num//GPIO14
+static int fpc1020_rst_gpio_num = -1;
+#define FPC1020_RESET_GPIO      fpc1020_rst_gpio_num//GPIO145
+#define FPC1020_CS_GPIO         0//GPIO169
 
-#define FPC1020_SPI_CS        GPIO_SPI_CS_PIN
-#define FPC1020_SPI_MOSI      GPIO_SPI_MOSI_PIN
-#define FPC1020_SPI_MISO      GPIO_SPI_MISO_PIN
-#define FPC1020_SPI_SCK       GPIO_SPI_SCK_PIN
+#define FPC1020_SPI_CS        0
+#define FPC1020_SPI_MOSI      0
+#define FPC1020_SPI_MISO      0
+#define FPC1020_SPI_SCK       0
 
 
 /* -------------------------------------------------------------------- */
@@ -91,6 +95,15 @@ static int fpc_spi_probe(struct spi_device *spi)
 		return -ENOMEM;
 	}
 
+	{
+		struct device_node *np = of_find_compatible_node(NULL, NULL, "mediatek, FPC-eint");
+		if (np) {
+			fpc1020_rst_gpio_num = of_get_named_gpio(np, "rst-gpio", 0);
+			fpc1020_irq_gpio_num = of_get_named_gpio(np, "irq-gpio", 0);
+			if (gpio_is_valid(fpc1020_rst_gpio_num))
+				gpio_request_one(fpc1020_rst_gpio_num, GPIOF_OUT_INIT_HIGH, "fpc_rst");
+		}
+	}
 	fpc1020->reset_gpio = FPC1020_RESET_GPIO;
 	fpc1020->irq_gpio   = FPC1020_IRQ_GPIO;
 	
@@ -132,31 +145,31 @@ static int fpc_spi_reset_init(fpc_spi_data_t *fpc1020)
 	int error = 0;
 
 
-	mt_set_gpio_mode(FPC1020_SPI_CS, GPIO_MODE_01);
-    mt_set_gpio_dir(FPC1020_SPI_CS, GPIO_DIR_OUT);
-    mt_set_gpio_pull_enable(FPC1020_SPI_CS, GPIO_PULL_DISABLE);
+	(void)(0 && FPC1020_SPI_CS, GPIO_MODE_01);
+    (void)(0 && FPC1020_SPI_CS, GPIO_DIR_OUT);
+    (void)(0 && FPC1020_SPI_CS, GPIO_PULL_DISABLE);
 
-	mt_set_gpio_mode(FPC1020_SPI_MOSI, GPIO_MODE_01);
-    mt_set_gpio_dir(FPC1020_SPI_MOSI, GPIO_DIR_OUT);
-    mt_set_gpio_pull_enable(FPC1020_SPI_MOSI, GPIO_PULL_DISABLE);
+	(void)(0 && FPC1020_SPI_MOSI, GPIO_MODE_01);
+    (void)(0 && FPC1020_SPI_MOSI, GPIO_DIR_OUT);
+    (void)(0 && FPC1020_SPI_MOSI, GPIO_PULL_DISABLE);
 
-	mt_set_gpio_mode(FPC1020_SPI_MISO, GPIO_MODE_01);
-    mt_set_gpio_dir(FPC1020_SPI_MISO, GPIO_DIR_IN);
-    mt_set_gpio_pull_enable(FPC1020_SPI_MISO, GPIO_PULL_DISABLE);
+	(void)(0 && FPC1020_SPI_MISO, GPIO_MODE_01);
+    (void)(0 && FPC1020_SPI_MISO, GPIO_DIR_IN);
+    (void)(0 && FPC1020_SPI_MISO, GPIO_PULL_DISABLE);
 
-	mt_set_gpio_mode(FPC1020_SPI_SCK, GPIO_MODE_01);
-    mt_set_gpio_dir(FPC1020_SPI_SCK, GPIO_DIR_OUT);
-    mt_set_gpio_pull_enable(FPC1020_SPI_SCK, GPIO_PULL_DISABLE);
+	(void)(0 && FPC1020_SPI_SCK, GPIO_MODE_01);
+    (void)(0 && FPC1020_SPI_SCK, GPIO_DIR_OUT);
+    (void)(0 && FPC1020_SPI_SCK, GPIO_PULL_DISABLE);
 
 
-	error = mt_set_gpio_mode(FPC1020_RESET_GPIO, GPIO_MODE_00);
+	error = (0 && FPC1020_RESET_GPIO, GPIO_MODE_00);
 
 	if (error != 0) {
 		printk("[FPC]gpio_request (reset) failed.\n");
 		return error;
 	}
 
-	error = mt_set_gpio_dir(FPC1020_RESET_GPIO, GPIO_DIR_OUT);
+	error = (0 && FPC1020_RESET_GPIO, GPIO_DIR_OUT);
 
 	return error;
 }
@@ -170,13 +183,13 @@ static int fpc_spi_gpio_reset(fpc_spi_data_t *fpc1020)
 	while (counter) {
 		counter--;
 
-		mt_set_gpio_out(fpc1020->reset_gpio,GPIO_OUT_ONE);
+		if (gpio_is_valid(fpc1020->reset_gpio)) gpio_set_value(fpc1020->reset_gpio, 1);
 		udelay(FPC1020_RESET_HIGH1_US);
 
-		mt_set_gpio_out(fpc1020->reset_gpio,GPIO_OUT_ZERO);
+		if (gpio_is_valid(fpc1020->reset_gpio)) gpio_set_value(fpc1020->reset_gpio, 0);
 		udelay(FPC1020_RESET_LOW_US);
 
-		mt_set_gpio_out(fpc1020->reset_gpio,GPIO_OUT_ONE);
+		if (gpio_is_valid(fpc1020->reset_gpio)) gpio_set_value(fpc1020->reset_gpio, 1);
 		udelay(FPC1020_RESET_HIGH2_US);
 
 		error = mt_get_gpio_in(fpc1020->irq_gpio) ? 0 : -EIO;

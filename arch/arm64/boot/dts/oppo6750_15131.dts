@@ -510,3 +510,47 @@
 		status = "okay";
 	};
 };
+
+&pio {
+	fpc_pins: fpc_pins {
+		pins_fpc_eint {
+			pins = <PINMUX_GPIO18__FUNC_GPIO18>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+		pins_fpc_rst {
+			pins = <PINMUX_GPIO56__FUNC_GPIO56>;
+			slew-rate = <1>;
+			output-high;
+		};
+		pins_fpc_id {
+			pins = <PINMUX_GPIO83__FUNC_GPIO83>,
+			       <PINMUX_GPIO86__FUNC_GPIO86>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+		pins_fpc_spi {
+			pins = <PINMUX_GPIO95__FUNC_SPI0_MI>,
+			       <PINMUX_GPIO96__FUNC_SPI0_CSB>,
+			       <PINMUX_GPIO97__FUNC_SPI0_MO>,
+			       <PINMUX_GPIO98__FUNC_SPI0_CLK>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+	};
+};
+
+/ {
+	fpc_eint: fpc_eint {
+		compatible = "mediatek, FPC-eint";
+		irq-gpio = <&pio 18 0>;
+		rst-gpio = <&pio 56 0>;
+		id1-gpio = <&pio 86 0>;
+		id2-gpio = <&pio 83 0>;
+		interrupt-parent = <&eintc>;
+		interrupts = <18 IRQ_TYPE_EDGE_RISING>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&fpc_pins>;
+		status = "okay";
+	};
+};
