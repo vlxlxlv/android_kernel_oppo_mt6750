@@ -378,12 +378,16 @@ static int tpd_touchinfo(struct touch_info *cinfo, struct touch_info *pinfo)
 	u8 report_rate = 0;
 	u16 high_byte, low_byte;
 
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x00, 8, &(data[0]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x08, 8, &(data[8]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x10, 8, &(data[16]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x18, 8, &(data[24]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0xa6, 1, &(data[32]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x88, 1, &report_rate);
+	{
+		u8 reg_addr = 0x00;
+		struct i2c_msg msgs[2] = {
+			{ .addr = i2c_client->addr, .flags = 0, .len = 1, .buf = &reg_addr },
+			{ .addr = i2c_client->addr, .flags = I2C_M_RD, .len = 33, .buf = data },
+		};
+		if (i2c_transfer(i2c_client->adapter, msgs, 2) < 0)
+			return false;
+		report_rate = 8;
+	}
 
 	TPD_DEBUG("FW version=%x]\n", data[32]);
 
