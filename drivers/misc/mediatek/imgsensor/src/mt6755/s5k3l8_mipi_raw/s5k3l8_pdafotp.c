@@ -11,7 +11,7 @@
 
 
 #define PFX "s5k3l8_pdafotp"
-#define LOG_INF(format, args...)	xlog_printk(ANDROID_LOG_ERROR   , PFX, "[%s] " format, __FUNCTION__, ##args)
+#define LOG_INF(format, args...)	pr_debug(PFX "[%s] " format, __FUNCTION__, ##args)
 
 #include "kd_camera_hw.h"
 #include "kd_imgsensor.h"
