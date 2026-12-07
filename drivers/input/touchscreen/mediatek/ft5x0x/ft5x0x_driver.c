@@ -171,42 +171,11 @@ static int init_test_timer(void)
 #endif
 
 
-#if defined(CONFIG_TPD_ROTATE_90) || defined(CONFIG_TPD_ROTATE_270) || defined(CONFIG_TPD_ROTATE_180)
-static void tpd_swap_xy(int *x, int *y)
-{
-	int temp = 0;
-
-	temp = *x;
-	*x = *y;
-	*y = temp;
-}
-
-static void tpd_rotate_90(int *x, int *y)
-{
-	int temp;
-
-	*x = TPD_RES_X + 1 - *x;
-
-	*x = (*x * TPD_RES_Y) / TPD_RES_X;
-	*y = (*y * TPD_RES_X) / TPD_RES_Y;
-
-	tpd_swap_xy(x, y);
-}
+#if defined(CONFIG_TPD_ROTATE_180)
 static void tpd_rotate_180(int *x, int *y)
 {
 	*y = TPD_RES_Y + 1 - *y;
 	*x = TPD_RES_X + 1 - *x;
-}
-static void tpd_rotate_270(int *x, int *y)
-{
-	int temp;
-
-	*y = TPD_RES_Y + 1 - *y;
-
-	*x = (*x * TPD_RES_Y) / TPD_RES_X;
-	*y = (*y * TPD_RES_X) / TPD_RES_Y;
-
-	tpd_swap_xy(x, y);
 }
 #endif
 struct touch_info {

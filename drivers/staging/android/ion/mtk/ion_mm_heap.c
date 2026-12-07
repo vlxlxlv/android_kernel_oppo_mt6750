@@ -42,6 +42,7 @@ typedef struct {
 	void *pVA;
 	unsigned int MVA;
 	ion_mm_buf_debug_info_t dbg_info;
+	ion_mm_sf_buf_info_t sf_buf_info;
 	ion_mm_buf_destroy_callback_t *destroy_fn;
 	pid_t pid;
 } ion_mm_buffer_info;
