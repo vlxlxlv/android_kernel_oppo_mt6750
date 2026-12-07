@@ -1118,6 +1118,56 @@ long ion_mm_ioctl(struct ion_client *client, unsigned int cmd, unsigned long arg
 		}
 	}
 	break;
+	case ION_MM_SET_SF_BUF_INFO:
+	{
+		struct ion_buffer *buffer;
+
+		if (Param.sf_buf_info_param.handle) {
+			struct ion_handle *kernel_handle;
+
+			kernel_handle = ion_drv_get_handle(client, Param.sf_buf_info_param.handle,
+				Param.sf_buf_info_param.kernel_handle, from_kernel);
+			if (IS_ERR(kernel_handle)) {
+				ret = -EINVAL;
+				break;
+			}
+			buffer = ion_handle_buffer(kernel_handle);
+			if ((int)buffer->heap->type == ION_HEAP_TYPE_MULTIMEDIA) {
+				ion_mm_buffer_info *pBufferInfo = buffer->priv_virt;
+
+				ion_mm_copy_sf_buf_info(&(Param.sf_buf_info_param), &(pBufferInfo->sf_buf_info));
+			}
+			ion_drv_put_kernel_handle(kernel_handle);
+		} else {
+			ret = -EFAULT;
+		}
+	}
+	break;
+	case ION_MM_GET_SF_BUF_INFO:
+	{
+		struct ion_buffer *buffer;
+
+		if (Param.sf_buf_info_param.handle) {
+			struct ion_handle *kernel_handle;
+
+			kernel_handle = ion_drv_get_handle(client, Param.sf_buf_info_param.handle,
+				Param.sf_buf_info_param.kernel_handle, from_kernel);
+			if (IS_ERR(kernel_handle)) {
+				ret = -EINVAL;
+				break;
+			}
+			buffer = ion_handle_buffer(kernel_handle);
+			if ((int)buffer->heap->type == ION_HEAP_TYPE_MULTIMEDIA) {
+				ion_mm_buffer_info *pBufferInfo = buffer->priv_virt;
+
+				ion_mm_copy_sf_buf_info(&(pBufferInfo->sf_buf_info), &(Param.sf_buf_info_param));
+			}
+			ion_drv_put_kernel_handle(kernel_handle);
+		} else {
+			ret = -EFAULT;
+		}
+	}
+	break;
 	default:
 		IONMSG("[ion_heap]: Error. Invalid command(%d).\n", Param.mm_cmd);
 		ret = -EFAULT;
