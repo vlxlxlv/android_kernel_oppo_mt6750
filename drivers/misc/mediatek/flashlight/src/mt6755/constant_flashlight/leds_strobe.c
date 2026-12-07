@@ -116,12 +116,12 @@ Functions
 *****************************************************************************/
 static void work_timeOutFunc(struct work_struct *data);
 
-static struct i2c_client *RT4505_i2c_client;
+static struct i2c_client *LM3642_i2c_client;
 
 
 
 
-struct RT4505_platform_data {
+struct LM3642_platform_data {
 	u8 torch_pin_enable;	/* 1:  TX1/TORCH pin isa hardware TORCH enable */
 	u8 pam_sync_pin_enable;	/* 1:  TX2 Mode The ENVM/TX2 is a PAM Sync. on input */
 	u8 thermal_comp_mode_enable;	/* 1: LEDI/NTC pin in Thermal Comparator Mode */
@@ -129,24 +129,24 @@ struct RT4505_platform_data {
 	u8 vout_mode_enable;	/* 1 : Voltage Out Mode enable */
 };
 
-struct RT4505_chip_data {
+struct LM3642_chip_data {
 	struct i2c_client *client;
 
 	/* struct led_classdev cdev_flash; */
 	/* struct led_classdev cdev_torch; */
 	/* struct led_classdev cdev_indicator; */
 
-	struct RT4505_platform_data *pdata;
+	struct LM3642_platform_data *pdata;
 	struct mutex lock;
 
 	u8 last_flag;
 	u8 no_pdata;
 };
 
-static int RT4505_write_reg(struct i2c_client *client, u8 reg, u8 val)
+static int LM3642_write_reg(struct i2c_client *client, u8 reg, u8 val)
 {
 	int ret = 0;
-	struct RT4505_chip_data *chip = i2c_get_clientdata(client);
+	struct LM3642_chip_data *chip = i2c_get_clientdata(client);
 
 	mutex_lock(&chip->lock);
 	ret = i2c_smbus_write_byte_data(client, reg, val);
@@ -157,10 +157,10 @@ static int RT4505_write_reg(struct i2c_client *client, u8 reg, u8 val)
 	return ret;
 }
 
-static int RT4505_read_reg(struct i2c_client *client, u8 reg)
+static int LM3642_read_reg(struct i2c_client *client, u8 reg)
 {
 	int val = 0;
-	struct RT4505_chip_data *chip = i2c_get_clientdata(client);
+	struct LM3642_chip_data *chip = i2c_get_clientdata(client);
 
 	mutex_lock(&chip->lock);
 	val = i2c_smbus_read_byte_data(client, reg);
@@ -177,60 +177,60 @@ static int RT4505_read_reg(struct i2c_client *client, u8 reg)
 
 
 
-static int RT4505_chip_init(struct RT4505_chip_data *chip)
+static int LM3642_chip_init(struct LM3642_chip_data *chip)
 {
 
 
 	return 0;
 }
 
-static int RT4505_probe(struct i2c_client *client, const struct i2c_device_id *id)
+static int LM3642_probe(struct i2c_client *client, const struct i2c_device_id *id)
 {
-	struct RT4505_chip_data *chip;
-	struct RT4505_platform_data *pdata = client->dev.platform_data;
+	struct LM3642_chip_data *chip;
+	struct LM3642_platform_data *pdata = client->dev.platform_data;
 
 	int err = -1;
 
-	PK_DBG("RT4505_probe start--->.\n");
+	PK_DBG("LM3642_probe start--->.\n");
 
 	if (!i2c_check_functionality(client->adapter, I2C_FUNC_I2C)) {
 		err = -ENODEV;
-		PK_DBG("RT4505 i2c functionality check fail.\n");
+		PK_DBG("LM3642 i2c functionality check fail.\n");
 		return err;
 	}
 
-	chip = kzalloc(sizeof(struct RT4505_chip_data), GFP_KERNEL);
+	chip = kzalloc(sizeof(struct LM3642_chip_data), GFP_KERNEL);
 	chip->client = client;
 
 	mutex_init(&chip->lock);
 	i2c_set_clientdata(client, chip);
 
 	if (pdata == NULL) {	/* values are set to Zero. */
-		PK_DBG("RT4505 Platform data does not exist\n");
-		pdata = kzalloc(sizeof(struct RT4505_platform_data), GFP_KERNEL);
+		PK_DBG("LM3642 Platform data does not exist\n");
+		pdata = kzalloc(sizeof(struct LM3642_platform_data), GFP_KERNEL);
 		chip->pdata = pdata;
 		chip->no_pdata = 1;
 	}
 
 	chip->pdata = pdata;
-	if (RT4505_chip_init(chip) < 0)
+	if (LM3642_chip_init(chip) < 0)
 		goto err_chip_init;
 
-	RT4505_i2c_client = client;
-	PK_DBG("RT4505 Initializing is done\n");
+	LM3642_i2c_client = client;
+	PK_DBG("LM3642 Initializing is done\n");
 
 	return 0;
 
 err_chip_init:
 	i2c_set_clientdata(client, NULL);
 	kfree(chip);
-	PK_DBG("RT4505 probe is failed\n");
+	PK_DBG("LM3642 probe is failed\n");
 	return -ENODEV;
 }
 
-static int RT4505_remove(struct i2c_client *client)
+static int LM3642_remove(struct i2c_client *client)
 {
-	struct RT4505_chip_data *chip = i2c_get_clientdata(client);
+	struct LM3642_chip_data *chip = i2c_get_clientdata(client);
 
 	if (chip->no_pdata)
 		kfree(chip->pdata);
@@ -239,47 +239,47 @@ static int RT4505_remove(struct i2c_client *client)
 }
 
 
-#define RT4505_NAME "leds-RT4505"
-static const struct i2c_device_id RT4505_id[] = {
-	{RT4505_NAME, 0},
+#define LM3642_NAME "leds-LM3642"
+static const struct i2c_device_id LM3642_id[] = {
+	{LM3642_NAME, 0},
 	{}
 };
 
 #ifdef CONFIG_OF
-static const struct of_device_id RT4505_of_match[] = {
+static const struct of_device_id LM3642_of_match[] = {
 	{.compatible = "mediatek,strobe_main"},
 	{},
 };
 #endif
 
-static struct i2c_driver RT4505_i2c_driver = {
+static struct i2c_driver LM3642_i2c_driver = {
 	.driver = {
-		   .name = RT4505_NAME,
+		   .name = LM3642_NAME,
 #ifdef CONFIG_OF
-		   .of_match_table = RT4505_of_match,
+		   .of_match_table = LM3642_of_match,
 #endif
 		   },
-	.probe = RT4505_probe,
-	.remove = RT4505_remove,
-	.id_table = RT4505_id,
+	.probe = LM3642_probe,
+	.remove = LM3642_remove,
+	.id_table = LM3642_id,
 };
 
-static int __init RT4505_init(void)
+static int __init LM3642_init(void)
 {
-	PK_DBG("RT4505_init\n");
-	return i2c_add_driver(&RT4505_i2c_driver);
+	PK_DBG("LM3642_init\n");
+	return i2c_add_driver(&LM3642_i2c_driver);
 }
 
-static void __exit RT4505_exit(void)
+static void __exit LM3642_exit(void)
 {
-	i2c_del_driver(&RT4505_i2c_driver);
+	i2c_del_driver(&LM3642_i2c_driver);
 }
 
 
-module_init(RT4505_init);
-module_exit(RT4505_exit);
+module_init(LM3642_init);
+module_exit(LM3642_exit);
 
-MODULE_DESCRIPTION("Flash driver for RT4505");
+MODULE_DESCRIPTION("Flash driver for LM3642");
 MODULE_AUTHOR("pw <pengwei@mediatek.com>");
 MODULE_LICENSE("GPL v2");
 
@@ -288,7 +288,7 @@ int readReg(int reg)
 
 	int val;
 
-	val = RT4505_read_reg(RT4505_i2c_client, reg);
+	val = LM3642_read_reg(LM3642_i2c_client, reg);
 	return (int)val;
 }
 
@@ -301,7 +301,7 @@ int FL_Enable(void)
 		buf[1] = 0x71;
 	else
 		buf[1] = 0x77;
-	RT4505_write_reg(RT4505_i2c_client, buf[0], buf[1]);
+	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 	PK_DBG(" FL_Enable line=%d\n", __LINE__);
 	return 0;
 }
@@ -314,7 +314,7 @@ int FL_Disable(void)
 
 	buf[0] = 10;
 	buf[1] = 0x70;
-	RT4505_write_reg(RT4505_i2c_client, buf[0], buf[1]);
+	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 	PK_DBG(" FL_Disable line=%d\n", __LINE__);
 	return 0;
 }
@@ -330,7 +330,7 @@ int FL_dim_duty(kal_uint32 duty)
 	gDuty = duty;
 	buf[0] = 9;
 	buf[1] = gLedDuty[duty];
-	RT4505_write_reg(RT4505_i2c_client, buf[0], buf[1]);
+	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 	PK_DBG(" FL_dim_duty line=%d\n", __LINE__);
 	return 0;
 }
@@ -344,11 +344,11 @@ int FL_Init(void)
 
 	buf[0] = 0;
 	buf[1] = 0x80;
-	RT4505_write_reg(RT4505_i2c_client, buf[0], buf[1]);
+	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 
 	buf[0] = 8;
 	buf[1] = 0x7;
-	RT4505_write_reg(RT4505_i2c_client, buf[0], buf[1]);
+	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 
 	PK_DBG(" FL_Init line=%d\n", __LINE__);
 	return 0;
@@ -406,7 +406,7 @@ static int constant_flashlight_ioctl(unsigned int cmd, unsigned long arg)
 	iow_shift = cmd - (_IOW(FLASHLIGHT_MAGIC, 0, int));
 	iowr_shift = cmd - (_IOWR(FLASHLIGHT_MAGIC, 0, int));
 /*	PK_DBG
-	    ("RT4505 constant_flashlight_ioctl() line=%d ior_shift=%d, iow_shift=%d iowr_shift=%d arg=%d\n",
+	    ("LM3642 constant_flashlight_ioctl() line=%d ior_shift=%d, iow_shift=%d iowr_shift=%d arg=%d\n",
 	     __LINE__, ior_shift, iow_shift, iowr_shift, (int)arg);
 */
 	switch (cmd) {
