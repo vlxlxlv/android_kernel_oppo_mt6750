@@ -378,12 +378,18 @@ static int tpd_touchinfo(struct touch_info *cinfo, struct touch_info *pinfo)
 	u8 report_rate = 0;
 	u16 high_byte, low_byte;
 
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x00, 8, &(data[0]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x08, 8, &(data[8]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x10, 8, &(data[16]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x18, 8, &(data[24]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0xa6, 1, &(data[32]));
-	i2c_smbus_read_i2c_block_data(i2c_client, 0x88, 1, &report_rate);
+	if (i2c_smbus_read_i2c_block_data(i2c_client, 0x00, 8, &(data[0])) < 0)
+		return false;
+	/* Device Mode[2:0] == 0 :Normal operating Mode */
+	if ((data[0] & 0x70) != 0)
+		return false;
+	if ((data[2] & 0x0f) >= 2)
+		i2c_smbus_read_i2c_block_data(i2c_client, 0x08, 8, &(data[8]));
+	if ((data[2] & 0x0f) >= 3)
+		i2c_smbus_read_i2c_block_data(i2c_client, 0x10, 8, &(data[16]));
+	if ((data[2] & 0x0f) >= 4)
+		i2c_smbus_read_i2c_block_data(i2c_client, 0x18, 8, &(data[24]));
+	(void)report_rate;
 
 	TPD_DEBUG("FW version=%x]\n", data[32]);
 
@@ -402,11 +408,7 @@ static int tpd_touchinfo(struct touch_info *cinfo, struct touch_info *pinfo)
 		TPD_DEBUG("data[%d] = 0x%02X ", i, data[i]);
 	TPD_DEBUG("\n");
 #endif
-	if (report_rate < 8) {
-		report_rate = 0x8;
-		if ((i2c_smbus_write_i2c_block_data(i2c_client, 0x88, 1, &report_rate)) < 0)
-			TPD_DMESG("I2C write report rate error, line: %d\n", __LINE__);
-	}
+
 
 	/* Device Mode[2:0] == 0 :Normal operating Mode*/
 	if ((data[0] & 0x70) != 0)
@@ -419,6 +421,8 @@ static int tpd_touchinfo(struct touch_info *cinfo, struct touch_info *pinfo)
 
 	/*get the number of the touch points*/
 	cinfo->count = data[2] & 0x0f;
+	if (cinfo->count > TPD_SUPPORT_POINTS)
+		cinfo->count = TPD_SUPPORT_POINTS;
 
 	TPD_DEBUG("Number of touch points = %d\n", cinfo->count);
 
@@ -507,7 +511,7 @@ static int touch_event_handler(void *unused)
 				if ((cinfo.y[0] <= TPD_RES_Y && cinfo.y[0] != 0) && (pinfo.y[0] > TPD_RES_Y)
 				&& ((pinfo.p[0] == 0) || (pinfo.p[0] == 2))) {
 					TPD_DEBUG("Dummy key release --->\n");
-					tpd_button(pinfo.x[0], pinfo.y[0], 0);
+					tpd_button(finfo.x[0], finfo.y[0], 0);
 					input_sync(tpd->dev);
 					continue;
 				}
@@ -516,11 +520,11 @@ static int touch_event_handler(void *unused)
 				if (finfo.y[0] > TPD_RES_Y) {
 					if ((cinfo.p[0] == 0) || (cinfo.p[0] == 2)) {
 							TPD_DEBUG("Key press --->\n");
-							tpd_button(pinfo.x[0], pinfo.y[0], 1);
+							tpd_button(cinfo.x[0], cinfo.y[0], 1);
 					} else if ((cinfo.p[0] == 1) &&
 						((pinfo.p[0] == 0) || (pinfo.p[0] == 2))) {
 							TPD_DEBUG("Key release --->\n");
-							tpd_button(pinfo.x[0], pinfo.y[0], 0);
+							tpd_button(finfo.x[0], finfo.y[0], 0);
 					}
 					input_sync(tpd->dev);
 				}
@@ -529,8 +533,15 @@ static int touch_event_handler(void *unused)
 			}
 
 			if (cinfo.count > 0) {
-				for (i = 0; i < cinfo.count; i++)
-					tpd_down(cinfo.x[i], cinfo.y[i], i + 1);
+				int active = 0;
+				for (i = 0; i < cinfo.count; i++) {
+					if (cinfo.p[i] == 0 || cinfo.p[i] == 2) {
+						tpd_down(cinfo.x[i], cinfo.y[i], i + 1);
+						active++;
+					}
+				}
+				if (!active)
+					tpd_up(cinfo.x[0], cinfo.y[0]);
 			} else {
 #ifdef TPD_SOLVE_CHARGING_ISSUE
 				tpd_up(1, 48);
