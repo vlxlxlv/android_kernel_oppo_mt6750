@@ -4800,8 +4800,8 @@ static int battery_meter_resume(struct platform_device *dev)
 			bm_print(BM_LOG_CRTI,
 				 "[battery_meter_resume](1)time:%d bat:%d ocv:%d r:%d i:%d ocar:%d card:%d lbat:%d %d\n",
 				 time, voltage, oam_v_ocv, oam_r, oam_i, ap_suspend_car / 3600,
-				 oam_car_tmp / 3600, pmic_get_register_value(PMIC_RG_ADC_OUT_LBAT),
-				 pmic_get_register_value(PMIC_RG_LBAT_DEBOUNCE_COUNT_MIN));
+				 oam_car_tmp / 3600, 0,
+				 0);
 			last_hwocv = 0;
 			last_i = 0;
 			is_hwocv_update = KAL_FALSE;
@@ -4815,8 +4815,8 @@ static int battery_meter_resume(struct platform_device *dev)
 			bm_print(BM_LOG_CRTI,
 				 "[battery_meter_resume](2)time:%d bat:%d ocv:%d r:%d i:%d ocar:%d card:%d lbat:%d %d\n",
 				 time, voltage, oam_v_ocv, oam_r, oam_i, ap_suspend_car / 3600,
-				 oam_car_tmp / 3600, pmic_get_register_value(PMIC_RG_ADC_OUT_LBAT),
-				 pmic_get_register_value(PMIC_RG_LBAT_DEBOUNCE_COUNT_MIN));
+				 oam_car_tmp / 3600, 0,
+				 0);
 		}
 
 		swfg_ap_suspend_time = g_sleep_total_time.tv_sec;
