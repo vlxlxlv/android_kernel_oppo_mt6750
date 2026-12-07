@@ -313,7 +313,7 @@ static struct DEVICE_INFO devapc_devices[] = {
 	{"VENC", true},
 	{"JPEGENC", true},
 	{"JPEGDEC", true},
-	{"SRAMROM", true},
+	{"SRAMROM", false},
 
 };
 
@@ -648,7 +648,7 @@ static irqreturn_t devapc_violation_irq(int irq, void *dev_id)
 	if (check_vio_status(INDEX_EMI_MPU))
 		DEVAPC_VIO_MSG("[DEVAPC] Access Violation Slave: EMI_MPU (index=%d)\n", INDEX_EMI_MPU);
 
-	if (check_vio_status(INDEX_SRAMROM)) { /* TODO: Insert callback inside this function check */
+	if (0 && check_vio_status(INDEX_SRAMROM)) { /* TODO: Insert callback inside this function check */
 		/* Clear internal SRAMROM violation (Secure Access only) in ATF */
 		mt_secure_call(MTK_SIP_KERNEL_DAPC_CLEAR_SRAMROM_VIO, 0, 0, 0);
 		DEVAPC_VIO_MSG("[DEVAPC] Access Violation Slave: SRAMROM (index=%d)\n", INDEX_SRAMROM);
