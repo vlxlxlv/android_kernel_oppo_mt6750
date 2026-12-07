@@ -788,13 +788,10 @@ static kal_uint32 get_imgsensor_id(UINT32 *sensor_id)
 #endif
 #ifdef VENDOR_EDIT
 /*zhaozhengtao 2016/02/19,modify for different module*/
-                imgsensor_info.module_id=read_module_id();
 #endif
-                LOG_INF("3p3_module_id=%d\n",imgsensor_info.module_id);
 #ifdef VENDOR_EDIT
 /* Add by LiuBin for register device info at 20160616 */
                 if(deviceInfo_register_value==0x00){
-                    register_imgsensor_deviceinfo("Cam_f", DEVICE_VERSION_S5K3P3SP, imgsensor_info.module_id);
                     deviceInfo_register_value=0x01;
                 }
 #endif
@@ -1529,7 +1526,6 @@ static kal_uint32 feature_control(MSDK_SENSOR_FEATURE_ENUM feature_id,
 #ifdef VENDOR_EDIT
 /*zhaozhengtao 2016/02/19,modify for different module*/
 		case SENSOR_FEATURE_CHECK_MODULE_ID:
-              *feature_return_para_32=imgsensor_info.module_id;
 #endif
 		case SENSOR_FEATURE_SET_AUTO_FLICKER_MODE:
 			set_auto_flicker_mode((BOOL)*feature_data_16,*(feature_data_16+1));
