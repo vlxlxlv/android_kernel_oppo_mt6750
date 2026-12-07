@@ -448,3 +448,18 @@
 		status = "okay";
 	};
 };
+
+&pio {
+	kpd_home_pins: kpd_home_pins {
+		pins_cmd_dat {
+			pins = <PINMUX_GPIO22__FUNC_GPIO22>;
+			slew-rate = <0>;
+			bias-pull-up = <00>;
+		};
+	};
+};
+
+&keypad {
+	pinctrl-names = "default";
+	pinctrl-0 = <&kpd_home_pins>;
+};
