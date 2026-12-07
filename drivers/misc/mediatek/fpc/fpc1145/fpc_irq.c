@@ -250,7 +250,7 @@ static struct platform_driver fpc_irq_driver = {
 struct fpc_irq_attribute fpc_irq_attr_##_field =			\
 					FPC_IRQ_ATTR(_grp, _field, (_mode))
 
-#define 0644 (S_IWUSR|S_IWGRP|S_IWOTH|S_IRUSR|S_IRGRP|S_IROTH)
+/* #define 0644 */ //(S_IWUSR|S_IWGRP|S_IWOTH|S_IRUSR|S_IRGRP|S_IROTH)
 
 static FPC_IRQ_DEV_ATTR(setup, dst_pid,		0644);
 static FPC_IRQ_DEV_ATTR(setup, dst_signo,	0644);
