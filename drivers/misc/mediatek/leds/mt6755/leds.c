@@ -91,6 +91,7 @@ char *leds_name[MT65XX_LED_TYPE_TOTAL] = {
 	"red",
 	"green",
 	"blue",
+	"white",
 	"jogball-backlight",
 	"keyboard-backlight",
 	"button-backlight",
