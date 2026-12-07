@@ -140,17 +140,17 @@ static ssize_t Breathled_switch_store ( struct device *dev,
     if (0 == count)
         return 0;
 
-	 if(rec_data[0] == '0'){
+	 if(buf[0] == '0'){
 		breath_leds = 0;
 		led_on_off = 0;
 		ktd2xx_led_off();
 	 }
-	 else if( rec_data[0] == '1'){
+	 else if( buf[0] == '1'){
 		breath_leds = 1;
 		led_on_off = 1;
 		ktd22xx_lowbattery_breath_leds();
 	 }
-	 else if( rec_data[0] == '2'){
+	 else if( buf[0] == '2'){
 		breath_leds = 2;
 		led_on_off = 2;
 		ktd22xx_events_breath_leds();
@@ -180,7 +180,7 @@ static ssize_t Breathled_switch_store2 ( struct device *dev,
     if (NULL == buf)
         return -EINVAL;
 	 
-	ret = strict_strtoul(buf, 0, &value);
+	ret = kstrtoul(buf, 0, &value);
 	if(ret < 0)
 	{
 		printk(KERN_ERR "%s:strict_strtoul failed, ret=%d\n", __func__, ret);	
