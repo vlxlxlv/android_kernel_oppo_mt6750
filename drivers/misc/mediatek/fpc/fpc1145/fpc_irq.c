@@ -250,20 +250,20 @@ static struct platform_driver fpc_irq_driver = {
 struct fpc_irq_attribute fpc_irq_attr_##_field =			\
 					FPC_IRQ_ATTR(_grp, _field, (_mode))
 
-#define DEVFS_SETUP_MODE (S_IWUSR|S_IWGRP|S_IWOTH|S_IRUSR|S_IRGRP|S_IROTH)
+#define 0644 (S_IWUSR|S_IWGRP|S_IWOTH|S_IRUSR|S_IRGRP|S_IROTH)
 
-static FPC_IRQ_DEV_ATTR(setup, dst_pid,		DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, dst_signo,	DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, enabled,		DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, power_enable,		DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, test_trigger,	DEVFS_SETUP_MODE); // qqq
+static FPC_IRQ_DEV_ATTR(setup, dst_pid,		0644);
+static FPC_IRQ_DEV_ATTR(setup, dst_signo,	0644);
+static FPC_IRQ_DEV_ATTR(setup, enabled,		0644);
+static FPC_IRQ_DEV_ATTR(setup, power_enable,		0644);
+static FPC_IRQ_DEV_ATTR(setup, test_trigger,	0644); // qqq
 
 #if 1 //add by haitao for spi ATTR control
-static FPC_IRQ_DEV_ATTR(setup, spi_enable_clk,	DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, wakelock,	DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, ta_opened,	DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, sessionid,	DEVFS_SETUP_MODE);
-static FPC_IRQ_DEV_ATTR(setup, deviceid,	DEVFS_SETUP_MODE);
+static FPC_IRQ_DEV_ATTR(setup, spi_enable_clk,	0644);
+static FPC_IRQ_DEV_ATTR(setup, wakelock,	0644);
+static FPC_IRQ_DEV_ATTR(setup, ta_opened,	0644);
+static FPC_IRQ_DEV_ATTR(setup, sessionid,	0644);
+static FPC_IRQ_DEV_ATTR(setup, deviceid,	0644);
 #endif
 
 static struct attribute *fpc_irq_setup_attrs[] = {
