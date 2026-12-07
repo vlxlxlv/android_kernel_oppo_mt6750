@@ -1,0 +1,5 @@
+config FPC_FINGERPRINT
+	bool "FPC1145 Fingerprint and Home key driver"
+	default n
+	help
+	  Enable FPC1145 fingerprint and physical Home key support.
