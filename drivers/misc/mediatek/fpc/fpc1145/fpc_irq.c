@@ -351,27 +351,27 @@ static void disable_clk(void)
 
 //#define MT_GPIO_BASE_ADDR 0x80000000
 
-#define FPC_ID1_GPIO  0                  //MT_GPIO_BASE_ADDR|61
-#define FPC_ID2_GPIO  0                  //MT_GPIO_BASE_ADDR|62
+#define FPC_ID1_GPIO  GPIO_FPC_ID1_PIN                  //MT_GPIO_BASE_ADDR|61
+#define FPC_ID2_GPIO  GPIO_FPC_ID2_PIN                  //MT_GPIO_BASE_ADDR|62
 static  int  fpc_init_id_gpio(unsigned int FPC_ID1, unsigned int FPC_ID2, unsigned int FPC_ID3)
 {
     if (FPC_ID1  > 0)
     {
-	(void)(0 && FPC_ID1, GPIO_MODE_00);
-       (void)(0 && FPC_ID1, GPIO_DIR_IN);
-       (void)(0 && FPC_ID1, GPIO_PULL_DISABLE);
+	mt_set_gpio_mode(FPC_ID1, GPIO_MODE_00);
+       mt_set_gpio_dir(FPC_ID1, GPIO_DIR_IN);
+       mt_set_gpio_pull_enable(FPC_ID1, GPIO_PULL_DISABLE);
     }
     if (FPC_ID2  >  0)
     {
-	(void)(0 && FPC_ID2, GPIO_MODE_00);
-       (void)(0 && FPC_ID2, GPIO_DIR_IN);
-       (void)(0 && FPC_ID2, GPIO_PULL_DISABLE);
+	mt_set_gpio_mode(FPC_ID2, GPIO_MODE_00);
+       mt_set_gpio_dir(FPC_ID2, GPIO_DIR_IN);
+       mt_set_gpio_pull_enable(FPC_ID2, GPIO_PULL_DISABLE);
     }
     if (FPC_ID3  > 0)
     {
-	(void)(0 && FPC_ID3, GPIO_MODE_00);
-       (void)(0 && FPC_ID3, GPIO_DIR_IN);
-       (void)(0 && FPC_ID3, GPIO_PULL_DISABLE);
+	mt_set_gpio_mode(FPC_ID3, GPIO_MODE_00);
+       mt_set_gpio_dir(FPC_ID3, GPIO_DIR_IN);
+       mt_set_gpio_pull_enable(FPC_ID3, GPIO_PULL_DISABLE);
     }  
     return 0;
 }
@@ -385,15 +385,15 @@ static int  fpc_get_sensor_id(unsigned int FPC_ID1, unsigned int FPC_ID2, unsign
     memset(fpc_model_name, sizeof(fpc_model_name), 0);
     if (FPC_ID1  > 0)
     {
-        id1 = (0 && FPC_ID1);
+        id1 = mt_get_gpio_in(FPC_ID1);
     }
     if (FPC_ID2  >  0)
     {
-        id2 = (0 && FPC_ID2);
+        id2 = mt_get_gpio_in(FPC_ID2);
     }
     if (FPC_ID3  > 0)
     {
-        id3 = (0 && FPC_ID3);
+        id3 = mt_get_gpio_in(FPC_ID3);
     }
 
     printk(KERN_ERR"%s id1:%d  id2:%d  id3:%d\n",  __func__, id1, id2, id3);
@@ -620,17 +620,17 @@ static int fpc_irq_platform_init(fpc_irq_data_t *fpc_irq_data, fpc_irq_pdata_t *
 #if 1 // Enable GPIO18/EINT setup for FPC1145
 	
 	// set irq gpio
-  	error = (0 && pdata->irq_gpio, GPIO_MODE_00);
+  	error = mt_set_gpio_mode(pdata->irq_gpio, GPIO_MODE_00);
 	if (error != 0) {
 		printk("mt_set_gpio_mode (eint) failed.error=%d\n",error);
 	}
 
-  	error = (0 && pdata->irq_gpio, GPIO_DIR_IN);
+  	error = mt_set_gpio_dir(pdata->irq_gpio, GPIO_DIR_IN);
 	if (error != 0) {
 		printk("mt_set_gpio_dir (eint) failed.error=%d\n",error);
 	}
 
-  	error = (0 && pdata->irq_gpio, GPIO_PULL_DISABLE);
+  	error = mt_set_gpio_pull_enable(pdata->irq_gpio, GPIO_PULL_DISABLE);
 	if (error != 0) {
 		printk("mt_set_gpio_pull_enable (eint) failed.error=%d\n",error);
 	}
@@ -644,7 +644,7 @@ static int fpc_irq_platform_init(fpc_irq_data_t *fpc_irq_data, fpc_irq_pdata_t *
     if(node) {
 		pdata->irq_no = irq_of_parse_and_map(node, 0);
 		fpc_irq_data->pdata.irq_no = pdata->irq_no;
-		fpc_irq_data->pdata.irq_gpio = pdata->irq_gpio;
+		fpc_irq_data->pdata.irq_gpio = fpc_a1601_get_gpio("irq-gpio"); if (gpio_is_valid(fpc_irq_data->pdata.irq_gpio)) gpio_request_one(fpc_irq_data->pdata.irq_gpio, GPIOF_IN, "fpc_irq_gpio");
 	}
 	else
 		dev_err(fpc_irq_data->dev, "fpc_eint_register node not exist!\r\n");
@@ -860,7 +860,7 @@ static irqreturn_t fpc_irq_interrupt(int irq, void *dev_id)
 {
     printk(KERN_DEBUG "-->%s\n", __func__);
     fpc_irq_data_t *fpc_irq_data = &fpc_irq;
-    if ((0 && fpc_irq_data->pdata.irq_gpio)) {
+    if (mt_get_gpio_in(fpc_irq_data->pdata.irq_gpio)) {
         fpc_irq_data->interrupt_done = true;
         wake_up_interruptible(&fpc_irq_data->wq_irq_return);
     }
@@ -871,7 +871,7 @@ void  fpc_irq_interrupt(void)
 {
     printk(KERN_DEBUG "-->%s\n", __func__);
 	fpc_irq_data_t *fpc_irq_data = &fpc_irq;
-	if ((0 && fpc_irq_data->pdata.irq_gpio)) {
+	if (mt_get_gpio_in(fpc_irq_data->pdata.irq_gpio)) {
 		fpc_irq_data->interrupt_done = true;
 		wake_up_interruptible(&fpc_irq_data->wq_irq_return);
 	}
