@@ -2107,9 +2107,7 @@ int _parse_tag_videolfb(void)
 			mtkfb_lcm_name[strlen(videolfb_tag->lcmname)] = '\0';
 
 			lcd_fps = videolfb_tag->fps;
-			if (strstr(mtkfb_lcm_name, "oppo_hx8394_tianma_hd720_dsi_vdo"))
-				lcd_fps = 6800;
-			else if (0 == lcd_fps)
+			if (0 == lcd_fps)
 				lcd_fps = 6000;
 
 			islcmconnected = videolfb_tag->islcmfound;

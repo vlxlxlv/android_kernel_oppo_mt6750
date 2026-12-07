@@ -285,7 +285,7 @@ static void lcm_get_params(LCM_PARAMS *params)
 	params->dsi.horizontal_active_pixel				= FRAME_WIDTH;
 
  	params->dsi.LPX=5;
-	params->dsi.PLL_CLOCK = 272; /* 68Hz safe OC */ //327; //247;  //220; //465;
+	params->dsi.PLL_CLOCK = 240; //327; //247;  //220; //465;
     params->dsi.ssc_disable=1;//MUST Disable SSC
 
 	//clk continuous video mode
