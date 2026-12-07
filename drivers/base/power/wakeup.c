@@ -157,6 +157,11 @@ void wakeup_source_remove(struct wakeup_source *ws)
 
 	if (WARN_ON(!ws))
 		return;
+	if (!ws->entry.next || !ws->entry.prev)
+		return;
+
+	if (WARN_ON(!ws))
+		return;
 
 	spin_lock_irqsave(&events_lock, flags);
 	list_del_rcu(&ws->entry);
