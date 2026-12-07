@@ -2199,7 +2199,7 @@ static kal_uint32 get_info(MSDK_SCENARIO_ID_ENUM scenario_id,
 	sensor_info->IHDR_LE_FirstLine = imgsensor_info.ihdr_le_firstline;
 	sensor_info->SensorModeNum = imgsensor_info.sensor_mode_num;
 	/*modify by liubin at 20150326*/
-	if (get_boot_mode() == FACTORY_BOOT)
+	if (0)
 		sensor_info->PDAF_Support = 0;
 	else
 		sensor_info->PDAF_Support = 1;
