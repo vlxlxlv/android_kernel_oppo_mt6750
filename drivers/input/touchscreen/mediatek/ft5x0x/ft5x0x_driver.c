@@ -13,6 +13,8 @@
 
 #include <linux/interrupt.h>
 #include <linux/i2c.h>
+#include <linux/proc_fs.h>
+#include <linux/uaccess.h>
 #include <linux/sched.h>
 #include <linux/kthread.h>
 #include <linux/wait.h>
@@ -115,6 +117,53 @@ static void tpd_resume(struct device *h);
 static void tpd_suspend(struct device *h);
 
 static int tpd_flag;
+/* Double-Tap-to-Wake (DT2W) support for OPPO A1601 */
+#define FT_GESTURE_DOUBLECLICK 0x24
+static atomic_t dt2w_enable = ATOMIC_INIT(0);
+static bool tpd_dt2w_suspended;
+
+static ssize_t dt2w_proc_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
+{
+	char out[4];
+	int len;
+
+	if (*ppos > 0)
+		return 0;
+	len = snprintf(out, sizeof(out), "%d\n", atomic_read(&dt2w_enable));
+	if (copy_to_user(buf, out, len))
+		return -EFAULT;
+	*ppos = len;
+	return len;
+}
+
+static ssize_t dt2w_proc_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
+{
+	char in[8];
+	size_t n = min(count, sizeof(in) - 1);
+
+	if (copy_from_user(in, buf, n))
+		return -EFAULT;
+	in[n] = '\0';
+	atomic_set(&dt2w_enable, (in[0] == '1') ? 1 : 0);
+	pr_info("mtk-tpd: double_tap_enable=%d\n", atomic_read(&dt2w_enable));
+	return count;
+}
+
+static const struct file_operations dt2w_proc_fops = {
+	.owner = THIS_MODULE,
+	.read = dt2w_proc_read,
+	.write = dt2w_proc_write,
+};
+
+static void ft5x0x_dt2w_proc_init(void)
+{
+	struct proc_dir_entry *dir;
+
+	dir = proc_mkdir("touchpanel", NULL);
+	if (dir)
+		proc_create("double_tap_enable", 0666, dir, &dt2w_proc_fops);
+}
+
 /*static int point_num = 0;
 static int p_point_num = 0;*/
 
@@ -494,6 +543,21 @@ static int touch_event_handler(void *unused)
 		set_current_state(TASK_RUNNING);
 
 		TPD_DEBUG("touch_event_handler start\n");
+		if (tpd_dt2w_suspended && atomic_read(&dt2w_enable)) {
+			u8 gbuf[2] = { 0 };
+			if (i2c_smbus_read_i2c_block_data(i2c_client, FT_GESTRUE_GETID_REG, 2, gbuf) >= 0) {
+				if (gbuf[0] == FT_GESTURE_DOUBLECLICK) {
+					pr_info("mtk-tpd: DT2W gesture detected!\n");
+					input_report_key(tpd->dev, KEY_WAKEUP, 1);
+					input_sync(tpd->dev);
+					input_report_key(tpd->dev, KEY_WAKEUP, 0);
+					input_sync(tpd->dev);
+				} else {
+					i2c_smbus_write_byte_data(i2c_client, FT_GESTRUE_MODE_SWITCH_REG, 0x01);
+				}
+			}
+			continue;
+		}
 
 		if (tpd_touchinfo(&cinfo, &pinfo)) {
 			if (tpd_dts_data.use_tpd_button) {
@@ -695,6 +759,8 @@ reset_proc:
 		TPD_DMESG(TPD_DEVICE " failed to create kernel thread: %d\n", retval);
 	}
 
+	__set_bit(KEY_WAKEUP, tpd->dev->keybit);
+	ft5x0x_dt2w_proc_init();
 	TPD_DMESG("Touch Panel Device Probe %s\n", (retval < TPD_OK) ? "FAIL" : "PASS");
 
 #ifdef TIMER_DEBUG
@@ -892,17 +958,27 @@ static void tpd_resume(struct device *h)
 		pr_alert("[gesture] tpd_scp_doze_en false or doze_status disabled");
 #endif
 
-		retval = regulator_enable(tpd->reg);
-		if (retval != 0)
-			TPD_DMESG("Failed to enable reg-vgp6: %d\n", retval);
+		if (tpd_dt2w_suspended) {
+			tpd_dt2w_suspended = false;
+			disable_irq_wake(touch_irq);
+			i2c_smbus_write_byte_data(i2c_client, FT_GESTRUE_MODE_SWITCH_REG, 0x00);
+			gpio_direction_output(tpd_rst_gpio_number, 0);
+			msleep(10);
+			gpio_direction_output(tpd_rst_gpio_number, 1);
+			msleep(20);
+		} else {
+			retval = regulator_enable(tpd->reg);
+			if (retval != 0)
+				TPD_DMESG("Failed to enable reg-vgp6: %d\n", retval);
 
-		msleep(100);
+			msleep(100);
 
-		gpio_direction_output(tpd_rst_gpio_number, 0);
-		msleep(20);
-		gpio_direction_output(tpd_rst_gpio_number, 1);
-		msleep(20);
-		enable_irq(touch_irq);
+			gpio_direction_output(tpd_rst_gpio_number, 0);
+			msleep(20);
+			gpio_direction_output(tpd_rst_gpio_number, 1);
+			msleep(20);
+			enable_irq(touch_irq);
+		}
 
 #ifdef CONFIG_MTK_SENSOR_HUB_SUPPORT
 	}
@@ -1003,12 +1079,22 @@ static void tpd_suspend(struct device *h)
 #endif
 		TPD_DEBUG("TPD enter sleep\n");
 
-		disable_irq(touch_irq);
-		i2c_smbus_write_i2c_block_data(i2c_client, 0xA5, 1, &data);  /* TP enter sleep mode */
+		if (atomic_read(&dt2w_enable)) {
+			tpd_dt2w_suspended = true;
+			i2c_smbus_write_byte_data(i2c_client, FT_GESTRUE_MODE_SWITCH_REG, 0x01);
+			i2c_smbus_write_byte_data(i2c_client, 0xd1, 0x10);
+			i2c_smbus_write_byte_data(i2c_client, 0xd2, 0x07);
+			i2c_smbus_write_byte_data(i2c_client, 0xd6, 0xff);
+			enable_irq_wake(touch_irq);
+		} else {
+			tpd_dt2w_suspended = false;
+			disable_irq(touch_irq);
+			i2c_smbus_write_i2c_block_data(i2c_client, 0xA5, 1, &data);  /* TP enter sleep mode */
 
-		retval = regulator_disable(tpd->reg);
-		if (retval != 0)
-			TPD_DMESG("Failed to disable reg-vgp6: %d\n", retval);
+			retval = regulator_disable(tpd->reg);
+			if (retval != 0)
+				TPD_DMESG("Failed to disable reg-vgp6: %d\n", retval);
+		}
 
 #ifdef CONFIG_MTK_SENSOR_HUB_SUPPORT
 	}
