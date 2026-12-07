@@ -1321,8 +1321,7 @@ static int __ion_share_dma_buf_fd(struct ion_client *client,
 
 	dmabuf = __ion_share_dma_buf(client, handle, lock_client);
 	if (IS_ERR(dmabuf)) {
-		IONMSG("%s dmabuf is err 0x%p.
-", __func__, dmabuf);
+		IONMSG("%s dmabuf is err 0x%p.\n", __func__, dmabuf);
 		return PTR_ERR(dmabuf);
 	}
 
@@ -1533,7 +1532,7 @@ static long ion_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 		ion_handle_put_nolock(handle);
 		mutex_unlock(&client->lock);
 		if (data.fd.fd < 0) {
-			IONMSG(\"ION_IOC_SHARE fd = %d.\n\", data.fd.fd);
+			IONMSG("ION_IOC_SHARE fd = %d.\n", data.fd.fd);
 			ret = data.fd.fd;
 		}
 		break;
