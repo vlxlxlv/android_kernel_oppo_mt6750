@@ -72,7 +72,7 @@
 	led5:led@5 {
 		compatible = "mediatek,button-backlight";
 		led_mode = <3>;
-		data = <2>;
+		data = <1>;
 		pwm_config = <0 0 0 0 0>;
 	};
 	led6:led@6 {
