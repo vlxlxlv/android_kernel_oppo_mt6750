@@ -725,6 +725,8 @@ static int mtkfb_pan_display_impl(struct fb_var_screeninfo *var, struct fb_info 
 	}
 	ret = primary_display_config_input_multiple(session_input);
 	ret = primary_display_trigger(true, NULL, 0);
+	if (!primary_display_is_sleepd())
+		primary_display_wait_for_vsync(NULL);
 
 	kfree(session_input);
 

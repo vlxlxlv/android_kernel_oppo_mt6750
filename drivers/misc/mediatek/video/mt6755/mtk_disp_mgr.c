@@ -1198,6 +1198,203 @@ static int __frame_config_trigger(struct disp_frame_cfg_t *frame_cfg)
 	return __trigger_display(&config);
 }
 
+
+/* Legacy 3.10 disp_frame_cfg_t ABI compatibility for stock/3.10-built hwcomposer */
+typedef struct disp_input_config_310_t {
+	unsigned int layer_id;
+	unsigned int layer_enable;
+	DISP_BUFFER_SOURCE buffer_source;
+	void *src_base_addr;
+	void *src_phy_addr;
+	unsigned int src_direct_link;
+	DISP_FORMAT src_fmt;
+	unsigned int src_use_color_key;
+	unsigned int src_color_key;
+	unsigned int src_pitch;
+	unsigned int src_offset_x, src_offset_y;
+	unsigned int src_width, src_height;
+
+	unsigned int tgt_offset_x, tgt_offset_y;
+	unsigned int tgt_width, tgt_height;
+	DISP_ORIENTATION layer_rotation;
+	DISP_LAYER_TYPE layer_type;
+	DISP_ORIENTATION video_rotation;
+
+	unsigned int isTdshp;
+
+	unsigned int next_buff_idx;
+	int identity;
+	int connected_type;
+	DISP_BUFFER_TYPE security;
+	unsigned int alpha_enable;
+	unsigned int alpha;
+	unsigned int sur_aen;
+	DISP_ALPHA_TYPE src_alpha;
+	DISP_ALPHA_TYPE dst_alpha;
+	unsigned int frm_sequence;
+	DISP_YUV_RANGE_ENUM yuv_range;
+} disp_input_config_310;
+
+typedef struct disp_output_config_310_t {
+	void *va;
+	void *pa;
+	DISP_FORMAT fmt;
+	unsigned int x;
+	unsigned int y;
+	unsigned int width;
+	unsigned int height;
+	unsigned int pitch;
+	unsigned int pitchUV;
+	DISP_BUFFER_TYPE security;
+	unsigned int buff_idx;
+	unsigned int interface_idx;
+	unsigned int frm_sequence;
+} disp_output_config_310;
+
+typedef struct disp_session_output_config_310_t {
+	unsigned int session_id;
+	disp_output_config_310 config;
+} disp_session_output_config_310;
+
+struct disp_frame_cfg_t_310 {
+	DISP_SESSION_USER setter;
+	unsigned int session_id;
+
+	unsigned int input_layer_num;
+	disp_input_config_310 input_cfg[8];
+	unsigned int overlap_layer_num;
+
+	unsigned int const_layer_num;
+	disp_input_config_310 const_layer[1];
+
+	int output_en;
+	disp_output_config_310 output_cfg;
+
+	DISP_MODE mode;
+	unsigned int present_fence_idx;
+	EXTD_TRIGGER_MODE tigger_mode;
+	DISP_SESSION_USER user;
+};
+
+#define DISP_IOCTL_FRAME_CONFIG_310 DISP_IOW(220, disp_session_output_config_310)
+
+static void convert_input_cfg_310(disp_input_config *dst, const disp_input_config_310 *src)
+{
+	memset(dst, 0, sizeof(*dst));
+	dst->src_base_addr = src->src_base_addr;
+	dst->src_phy_addr = src->src_phy_addr;
+	dst->buffer_source = src->buffer_source;
+	dst->security = src->security;
+	dst->src_fmt = src->src_fmt;
+	dst->src_alpha = src->src_alpha;
+	dst->dst_alpha = src->dst_alpha;
+	dst->yuv_range = src->yuv_range;
+	dst->layer_rotation = src->layer_rotation;
+	dst->layer_type = src->layer_type;
+	dst->video_rotation = src->video_rotation;
+	dst->next_buff_idx = src->next_buff_idx;
+	dst->src_fence_fd = -1;
+	dst->src_fence_struct = NULL;
+	dst->src_color_key = src->src_color_key;
+	dst->frm_sequence = src->frm_sequence;
+	dst->src_pitch = (uint16_t)src->src_pitch;
+	dst->src_offset_x = (uint16_t)src->src_offset_x;
+	dst->src_offset_y = (uint16_t)src->src_offset_y;
+	dst->src_width = (uint16_t)src->src_width;
+	dst->src_height = (uint16_t)src->src_height;
+	dst->tgt_offset_x = (uint16_t)src->tgt_offset_x;
+	dst->tgt_offset_y = (uint16_t)src->tgt_offset_y;
+	dst->tgt_width = (uint16_t)src->tgt_width;
+	dst->tgt_height = (uint16_t)src->tgt_height;
+	dst->alpha_enable = (uint8_t)src->alpha_enable;
+	dst->alpha = (uint8_t)src->alpha;
+	dst->sur_aen = (uint8_t)src->sur_aen;
+	dst->src_use_color_key = (uint8_t)src->src_use_color_key;
+	dst->layer_id = (uint8_t)src->layer_id;
+	dst->layer_enable = (uint8_t)src->layer_enable;
+	dst->src_direct_link = (uint8_t)src->src_direct_link;
+	dst->isTdshp = (uint8_t)src->isTdshp;
+	dst->identity = (uint8_t)src->identity;
+	dst->connected_type = (uint8_t)src->connected_type;
+	dst->ext_sel_layer = -1;
+}
+
+static int _ioctl_frame_config_310(unsigned long arg)
+{
+	struct disp_frame_cfg_t_310 *cfg310;
+	struct disp_frame_cfg_t *frame_cfg;
+	unsigned int i, n;
+
+	cfg310 = kzalloc(sizeof(*cfg310), GFP_KERNEL);
+	if (!cfg310)
+		return -ENOMEM;
+
+	if (copy_from_user(cfg310, (void __user *)arg, sizeof(*cfg310))) {
+		pr_err([FB Driver]: copy_from_user 310 failed!
+);
+		kfree(cfg310);
+		return -EFAULT;
+	}
+
+	frame_cfg = kzalloc(sizeof(*frame_cfg), GFP_KERNEL);
+	if (!frame_cfg) {
+		kfree(cfg310);
+		return -ENOMEM;
+	}
+
+	frame_cfg->setter = SESSION_USER_HWC;
+	frame_cfg->session_id = cfg310->session_id;
+	n = cfg310->input_layer_num > 8 ? 8 : cfg310->input_layer_num;
+	frame_cfg->input_layer_num = n;
+	for (i = 0; i < n; i++)
+		convert_input_cfg_310(&frame_cfg->input_cfg[i], &cfg310->input_cfg[i]);
+
+	frame_cfg->overlap_layer_num = cfg310->overlap_layer_num;
+	frame_cfg->const_layer_num = cfg310->const_layer_num > 1 ? 1 : cfg310->const_layer_num;
+	if (frame_cfg->const_layer_num)
+		convert_input_cfg_310(&frame_cfg->const_layer[0], &cfg310->const_layer[0]);
+
+	frame_cfg->output_en = cfg310->output_en;
+	if (cfg310->output_en) {
+		frame_cfg->output_cfg.va = cfg310->output_cfg.va;
+		frame_cfg->output_cfg.pa = cfg310->output_cfg.pa;
+		frame_cfg->output_cfg.fmt = cfg310->output_cfg.fmt;
+		frame_cfg->output_cfg.x = cfg310->output_cfg.x;
+		frame_cfg->output_cfg.y = cfg310->output_cfg.y;
+		frame_cfg->output_cfg.width = cfg310->output_cfg.width;
+		frame_cfg->output_cfg.height = cfg310->output_cfg.height;
+		frame_cfg->output_cfg.pitch = cfg310->output_cfg.pitch;
+		frame_cfg->output_cfg.pitchUV = cfg310->output_cfg.pitchUV;
+		frame_cfg->output_cfg.security = cfg310->output_cfg.security;
+		frame_cfg->output_cfg.buff_idx = cfg310->output_cfg.buff_idx;
+		frame_cfg->output_cfg.interface_idx = cfg310->output_cfg.interface_idx;
+		frame_cfg->output_cfg.src_fence_fd = -1;
+		frame_cfg->output_cfg.frm_sequence = cfg310->output_cfg.frm_sequence;
+	}
+
+	frame_cfg->mode = cfg310->mode;
+	frame_cfg->present_fence_idx = cfg310->present_fence_idx;
+	frame_cfg->prev_present_fence_fd = -1;
+	frame_cfg->tigger_mode = cfg310->tigger_mode;
+	frame_cfg->user = cfg310->user;
+
+	kfree(cfg310);
+
+	if (DISP_SESSION_TYPE(frame_cfg->session_id) == DISP_SESSION_PRIMARY) {
+		input_config_preprocess(frame_cfg);
+		if (frame_cfg->output_en)
+			output_config_preprocess(frame_cfg);
+		primary_display_frame_cfg(frame_cfg);
+	} else {
+		__frame_config_set_input(frame_cfg);
+		__frame_config_set_output(frame_cfg);
+		__frame_config_trigger(frame_cfg);
+	}
+
+	kfree(frame_cfg);
+	return 0;
+}
+
 int _ioctl_frame_config(unsigned long arg)
 {
 	struct disp_frame_cfg_t *frame_cfg = kzalloc(sizeof(struct disp_frame_cfg_t), GFP_KERNEL);
@@ -1572,6 +1769,8 @@ long mtk_disp_mgr_ioctl(struct file *file, unsigned int cmd, unsigned long arg)
 		}
 	case DISP_IOCTL_FRAME_CONFIG:
 		return _ioctl_frame_config(arg);
+	case DISP_IOCTL_FRAME_CONFIG_310:
+		return _ioctl_frame_config_310(arg);
 	case DISP_IOCTL_GET_LCMINDEX:
 		{
 			return primary_display_get_lcm_index();
