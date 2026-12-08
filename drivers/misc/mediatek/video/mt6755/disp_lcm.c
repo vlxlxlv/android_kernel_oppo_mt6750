@@ -458,6 +458,8 @@ int disp_lcm_set_backlight(disp_lcm_handle *plcm, void *handle, int level)
 		lcm_drv = plcm->drv;
 		if (lcm_drv->set_backlight_cmdq) {
 			lcm_drv->set_backlight_cmdq(handle, level);
+		} else if (lcm_drv->set_backlight) {
+			lcm_drv->set_backlight(level);
 		} else {
 			DISPERR("FATAL ERROR, lcm_drv->set_backlight is null\n");
 			ret = -1;
