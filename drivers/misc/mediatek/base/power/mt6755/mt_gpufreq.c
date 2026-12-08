@@ -317,8 +317,10 @@ static struct mt_gpufreq_table_info mt_gpufreq_opp_tbl_e2_0[] = {
 /* Segment2: 520M */
 /* MT6750N */
 static struct mt_gpufreq_table_info mt_gpufreq_opp_tbl_e2_1[] = {
-	GPUOP(GPU_DVFS_FREQ4, GPU_DVFS_VOLT1, 0),
-	GPUOP(GPU_DVFS_FREQ8, GPU_DVFS_VOLT3, 1),
+	GPUOP(GPU_DVFS_FREQ0_1, GPU_DVFS_VOLT1, 0),
+	GPUOP(GPU_DVFS_FREQ2, GPU_DVFS_VOLT1, 1),
+	GPUOP(GPU_DVFS_FREQ4, GPU_DVFS_VOLT1, 2),
+	GPUOP(GPU_DVFS_FREQ8, GPU_DVFS_VOLT3, 3),
 };
 
 /* Segment3: 350M */
@@ -328,8 +330,10 @@ static struct mt_gpufreq_table_info mt_gpufreq_opp_tbl_e2_2[] = {
 
 /* fake Segment2: 520M */
 static struct mt_gpufreq_table_info mt_gpufreq_opp_tbl_e2_3[] = {
-	GPUOP(GPU_DVFS_FREQ4, GPU_DVFS_VOLT1, 0),
-	GPUOP(GPU_DVFS_FREQ8, GPU_DVFS_VOLT3, 1),
+	GPUOP(GPU_DVFS_FREQ0_1, GPU_DVFS_VOLT1, 0),
+	GPUOP(GPU_DVFS_FREQ2, GPU_DVFS_VOLT1, 1),
+	GPUOP(GPU_DVFS_FREQ4, GPU_DVFS_VOLT1, 2),
+	GPUOP(GPU_DVFS_FREQ8, GPU_DVFS_VOLT3, 3),
 };
 
 /* fake Segment3: 350M */
