@@ -10103,6 +10103,18 @@ static MINT32 ISP_WriteImemDump(unsigned int userpid, int type)
 /*******************************************************************************
 *
 ********************************************************************************/
+/* Legacy 3.10 libcamdrv ISP_ED_BUFQUE_STRUCT (24 bytes, without frameNum -> 0xc0186b13) */
+typedef struct {
+	ISP_ED_BUFQUE_CTRL_ENUM ctrl;
+	unsigned int processID;
+	unsigned int callerID;
+	int p2burstQIdx;
+	int p2dupCQIdx;
+	unsigned int timeoutUs;
+} ISP_ED_BUFQUE_STRUCT_LEGACY;
+
+#define ISP_ED_QUEBUF_CTRL_LEGACY _IOWR(ISP_MAGIC, ISP_CMD_ED_QUEBUF_CTRL, ISP_ED_BUFQUE_STRUCT_LEGACY)
+
 static long ISP_ioctl(struct file *pFile, unsigned int Cmd, unsigned long Param)
 {
 	MINT32 Ret = 0;
@@ -10580,6 +10592,24 @@ static long ISP_ioctl(struct file *pFile, unsigned int Cmd, unsigned long Param)
 		}
 		break;
 		/*      */
+	case ISP_ED_QUEBUF_CTRL_LEGACY:
+		{
+			ISP_ED_BUFQUE_STRUCT_LEGACY edQueBufLegacy;
+			if (copy_from_user(&edQueBufLegacy, (void *)Param, sizeof(edQueBufLegacy)) == 0) {
+				edQueBuf.ctrl = edQueBufLegacy.ctrl;
+				edQueBuf.processID = pUserInfo->Pid;
+				edQueBuf.callerID = edQueBufLegacy.callerID;
+				edQueBuf.p2burstQIdx = edQueBufLegacy.p2burstQIdx;
+				edQueBuf.p2dupCQIdx = edQueBufLegacy.p2dupCQIdx;
+				edQueBuf.frameNum = 1;
+				edQueBuf.timeoutUs = edQueBufLegacy.timeoutUs;
+				Ret = ISP_ED_BufQue_CTRL_FUNC(edQueBuf);
+			} else {
+				LOG_ERR("copy_from_user legacy edQueBuf failed");
+				Ret = -EFAULT;
+			}
+		}
+		break;
 	case ISP_ED_QUEBUF_CTRL:
 		if (copy_from_user(&edQueBuf, (void *)Param, sizeof(ISP_ED_BUFQUE_STRUCT)) == 0) {
 			edQueBuf.processID = pUserInfo->Pid;
@@ -11320,6 +11350,7 @@ static long ISP_ioctl_compat(struct file *filp, unsigned int cmd, unsigned long 
 		/* structure (no pointer) */
 	case ISP_REGISTER_IRQ:
 	case ISP_UNREGISTER_IRQ:
+	case ISP_ED_QUEBUF_CTRL_LEGACY:
 	case ISP_ED_QUEBUF_CTRL:
 		/* structure (no pointer) */
 	case ISP_UPDATE_REGSCEN:
