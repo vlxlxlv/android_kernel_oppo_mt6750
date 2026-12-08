@@ -606,12 +606,12 @@ static int acc_misc_init(struct acc_context *cxt)
 	return err;
 }
 
-DEVICE_ATTR(accenablenodata, S_IWUSR | S_IRUGO, acc_show_enable_nodata, acc_store_enable_nodata);
-DEVICE_ATTR(accactive, S_IWUSR | S_IRUGO, acc_show_active, acc_store_active);
-DEVICE_ATTR(accbatch,		S_IWUSR | S_IRUGO, acc_show_batch,  acc_store_batch);
-DEVICE_ATTR(accflush,		S_IWUSR | S_IRUGO, acc_show_flush,  acc_store_flush);
-DEVICE_ATTR(acccali,		S_IWUSR | S_IRUGO, acc_show_cali,  acc_store_cali);
-DEVICE_ATTR(accdevnum,		S_IWUSR | S_IRUGO, acc_show_sensordevnum,  NULL);
+DEVICE_ATTR(accenablenodata, 0664, acc_show_enable_nodata, acc_store_enable_nodata);
+DEVICE_ATTR(accactive, 0664, acc_show_active, acc_store_active);
+DEVICE_ATTR(accbatch,		0664, acc_show_batch,  acc_store_batch);
+DEVICE_ATTR(accflush,		0664, acc_show_flush,  acc_store_flush);
+DEVICE_ATTR(acccali,		0664, acc_show_cali,  acc_store_cali);
+DEVICE_ATTR(accdevnum,		0664, acc_show_sensordevnum,  NULL);
 
 static struct attribute *acc_attributes[] = {
 	&dev_attr_accenablenodata.attr,

@@ -806,14 +806,14 @@ int ps_report_interrupt_data(int value)
 }
 /*----------------------------------------------------------------------------*/
 EXPORT_SYMBOL_GPL(ps_report_interrupt_data);
-DEVICE_ATTR(alsactive,		S_IWUSR | S_IRUGO, als_show_active, als_store_active);
-DEVICE_ATTR(alsbatch,		S_IWUSR | S_IRUGO, als_show_batch,  als_store_batch);
-DEVICE_ATTR(alsflush,		S_IWUSR | S_IRUGO, als_show_flush,  als_store_flush);
-DEVICE_ATTR(alsdevnum,		S_IWUSR | S_IRUGO, als_show_devnum,  NULL);
-DEVICE_ATTR(psactive,		S_IWUSR | S_IRUGO, ps_show_active, ps_store_active);
-DEVICE_ATTR(psbatch,		S_IWUSR | S_IRUGO, ps_show_batch,  ps_store_batch);
-DEVICE_ATTR(psflush,		S_IWUSR | S_IRUGO, ps_show_flush,  ps_store_flush);
-DEVICE_ATTR(psdevnum,		S_IWUSR | S_IRUGO, ps_show_devnum,  NULL);
+DEVICE_ATTR(alsactive,		0664, als_show_active, als_store_active);
+DEVICE_ATTR(alsbatch,		0664, als_show_batch,  als_store_batch);
+DEVICE_ATTR(alsflush,		0664, als_show_flush,  als_store_flush);
+DEVICE_ATTR(alsdevnum,		0664, als_show_devnum,  NULL);
+DEVICE_ATTR(psactive,		0664, ps_show_active, ps_store_active);
+DEVICE_ATTR(psbatch,		0664, ps_show_batch,  ps_store_batch);
+DEVICE_ATTR(psflush,		0664, ps_show_flush,  ps_store_flush);
+DEVICE_ATTR(psdevnum,		0664, ps_show_devnum,  NULL);
 
 static struct attribute *als_attributes[] = {
 	&dev_attr_alsactive.attr,

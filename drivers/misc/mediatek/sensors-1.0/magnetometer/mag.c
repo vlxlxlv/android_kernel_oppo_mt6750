@@ -539,13 +539,13 @@ static int mag_misc_init(struct mag_context *cxt)
 	return err;
 }
 
-DEVICE_ATTR(magdev,		S_IWUSR | S_IRUGO, mag_show_magdev, NULL);
-DEVICE_ATTR(magactive,	 S_IWUSR | S_IRUGO, mag_show_active, mag_store_active);
-DEVICE_ATTR(magbatch,	S_IWUSR | S_IRUGO, mag_show_batch,  mag_store_batch);
-DEVICE_ATTR(magflush,		S_IWUSR | S_IRUGO, mag_show_flush,  mag_store_flush);
-DEVICE_ATTR(magcali,		S_IWUSR | S_IRUGO, mag_show_cali,  mag_store_cali);
-DEVICE_ATTR(magdevnum,	S_IWUSR | S_IRUGO, mag_show_sensordevnum,  NULL);
-DEVICE_ATTR(maglibinfo,	          S_IWUSR | S_IRUGO, mag_show_libinfo,  NULL);
+DEVICE_ATTR(magdev,		0664, mag_show_magdev, NULL);
+DEVICE_ATTR(magactive,	 0664, mag_show_active, mag_store_active);
+DEVICE_ATTR(magbatch,	0664, mag_show_batch,  mag_store_batch);
+DEVICE_ATTR(magflush,		0664, mag_show_flush,  mag_store_flush);
+DEVICE_ATTR(magcali,		0664, mag_show_cali,  mag_store_cali);
+DEVICE_ATTR(magdevnum,	0664, mag_show_sensordevnum,  NULL);
+DEVICE_ATTR(maglibinfo,	          0664, mag_show_libinfo,  NULL);
 
 static struct attribute *mag_attributes[] = {
 	&dev_attr_magdev.attr,
