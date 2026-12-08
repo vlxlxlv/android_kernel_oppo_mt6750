@@ -134,7 +134,7 @@
  ***************************/
 #define GPU_DVFS_FREQT	 (806000)	/* KHz */
 #define GPU_DVFS_FREQ0	 (728000)	/* KHz */
-#define GPU_DVFS_FREQ0_1 (676000)	/* KHz */
+#define GPU_DVFS_FREQ0_1 (728000)	/* KHz */
 #define GPU_DVFS_FREQ1	 (650000)	/* KHz */
 #define GPU_DVFS_FREQ2	 (598000)	/* KHz */
 #define GPU_DVFS_FREQ3	 (546000)	/* KHz */
