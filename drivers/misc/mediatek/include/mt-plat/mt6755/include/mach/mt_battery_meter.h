@@ -37,18 +37,18 @@
 #define TEMPERATURE_T3	50
 #define TEMPERATURE_T	255 /* This should be fixed, never change the value*/
 
-#define FG_METER_RESISTANCE	0
+#define FG_METER_RESISTANCE	5
 
 /* Qmax for battery  */
-#define Q_MAX_POS_50	2743
-#define Q_MAX_POS_25 2709
-#define Q_MAX_POS_0 1168
-#define Q_MAX_NEG_10 762
+#define Q_MAX_POS_50	3031
+#define Q_MAX_POS_25	3035
+#define Q_MAX_POS_0	2818
+#define Q_MAX_NEG_10	2375
 
-#define Q_MAX_POS_50_H_CURRENT	2688
-#define Q_MAX_POS_25_H_CURRENT 2655
-#define Q_MAX_POS_0_H_CURRENT 1145
-#define Q_MAX_NEG_10_H_CURRENT 747
+#define Q_MAX_POS_50_H_CURRENT	3016
+#define Q_MAX_POS_25_H_CURRENT	3014
+#define Q_MAX_POS_0_H_CURRENT	2612
+#define Q_MAX_NEG_10_H_CURRENT	1388
 
 
 /* Discharge Percentage */
@@ -71,9 +71,9 @@
 #define R_FG_BOARD_BASE	1000
 #define R_FG_BOARD_SLOPE	1000 /*slope*/
 #if defined(CONFIG_MTK_PMIC_CHIP_MT6353)
-	#define CAR_TUNE_VALUE	101 /*1.00 */
+	#define CAR_TUNE_VALUE	102 /* OPPO 15131 */
 #else
-	#define CAR_TUNE_VALUE	118 /*1.00 */
+	#define CAR_TUNE_VALUE	102 /* OPPO 15131 */
 #endif
 
 
@@ -89,20 +89,20 @@
 #define DIFFERENCE_SWOCV_RTC		10
 #define DIFFERENCE_HWOCV_VBAT		30
 #define DIFFERENCE_VBAT_RTC			30
-#define DIFFERENCE_SWOCV_RTC_POS	15
+#define DIFFERENCE_SWOCV_RTC_POS	100
 #define MAX_SWOCV	3
 
 #define DIFFERENCE_VOLTAGE_UPDATE	20
 #define AGING1_LOAD_SOC	70
 #define AGING1_UPDATE_SOC	30
-#define BATTERYPSEUDO100	95
+#define BATTERYPSEUDO100		97
 #if defined(CONFIG_MTK_PMIC_CHIP_MT6353)
 #define BATTERYPSEUDO1 2
 #else
-#define BATTERYPSEUDO1 6
+#define BATTERYPSEUDO1			0
 #endif
 
-/* #define Q_MAX_BY_SYS */			/*8. Qmax variant by system drop voltage.*/
+/* #define Q_MAX_BY_SYS (Disabled per OPPO 15131) */
 #define Q_MAX_SYS_VOLTAGE		3350
 #define SHUTDOWN_GAUGE0
 #define SHUTDOWN_GAUGE1_XMINS

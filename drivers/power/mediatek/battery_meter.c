@@ -1922,7 +1922,8 @@ void dod_init(void)
 
 #if defined(IS_BATTERY_REMOVE_BY_PMIC)
 	if (is_battery_remove_pmic() == 0 && (g_rtc_fg_soc != 0)
-		&& batt_meter_cust_data.vbat_remove_detection) {
+		&& batt_meter_cust_data.vbat_remove_detection
+		&& abs(g_rtc_fg_soc - gFG_capacity_by_v) <= 25) {
 		bm_print(BM_LOG_CRTI, "[FGADC]is_battery_remove()==0 , use rtc_fg_soc%d\n",
 			 g_rtc_fg_soc);
 		gFG_capacity_by_v = g_rtc_fg_soc;
@@ -1935,7 +1936,7 @@ if (((g_rtc_fg_soc != 0)
 		       batt_meter_cust_data.cust_poweron_delta_capacity_tolrance)
 		      || (abs(gFG_capacity_by_v_init - g_rtc_fg_soc) <
 			  abs(gFG_capacity_by_v - gFG_capacity_by_v_init))))
-		    || ((g_rtc_fg_soc != 0)
+		    || ((g_rtc_fg_soc != 0 && abs(g_rtc_fg_soc - gFG_capacity_by_v) <= 25)
 			&& (get_boot_reason() == BR_WDT_BY_PASS_PWK || get_boot_reason() == BR_WDT
 			    || get_boot_reason() == BR_TOOL_BY_PASS_PWK
 			    || get_boot_reason() == BR_2SEC_REBOOT || get_boot_mode() == RECOVERY_BOOT)))
@@ -1947,7 +1948,7 @@ if (((g_rtc_fg_soc != 0)
 		     &&
 		     ((gFG_capacity_by_v > batt_meter_cust_data.cust_poweron_low_capacity_tolrance
 		       || bat_is_charger_exist() == KAL_TRUE)))
-		    || ((g_rtc_fg_soc != 0)
+		    || ((g_rtc_fg_soc != 0 && abs(g_rtc_fg_soc - gFG_capacity_by_v) <= 25)
 			&& (get_boot_reason() == BR_WDT_BY_PASS_PWK || get_boot_reason() == BR_WDT
 			    || get_boot_reason() == BR_TOOL_BY_PASS_PWK
 			    || get_boot_reason() == BR_2SEC_REBOOT || get_boot_mode() == RECOVERY_BOOT)))
