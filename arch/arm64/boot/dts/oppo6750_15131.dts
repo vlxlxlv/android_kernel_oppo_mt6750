@@ -461,13 +461,29 @@
 			debounce-interval = <20>;
 			gpio-key,wakeup;
 		};
+
+		vol_up {
+			label = "Volume Up";
+			linux,code = <115>;
+			gpios = <&pio 103 1>;
+			debounce-interval = <20>;
+		};
+
+		vol_down {
+			label = "Volume Down";
+			linux,code = <114>;
+			gpios = <&pio 104 1>;
+			debounce-interval = <20>;
+		};
 	};
 };
 
 &pio {
 	kpd_home_pins: kpd_home_pins {
 		pins_cmd_dat {
-			pins = <PINMUX_GPIO22__FUNC_GPIO22>;
+			pins = <PINMUX_GPIO22__FUNC_GPIO22>,
+			       <PINMUX_GPIO103__FUNC_GPIO103>,
+			       <PINMUX_GPIO104__FUNC_GPIO104>;
 			slew-rate = <0>;
 			bias-pull-up = <00>;
 		};

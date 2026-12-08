@@ -1256,7 +1256,7 @@ static int emmc_rpmb_open_session(void)
 		else
 			break;
 
-	} while (cnt < 30);
+	} while (cnt < 3);
 
 	if (cnt >= 30)
 		MSG(ERR, "%s, open session failed!!!\n", __func__);
@@ -1429,7 +1429,7 @@ static int emmc_rpmb_gp_open_session(void)
 		else
 			break;
 
-	} while (cnt < 30);
+	} while (cnt < 3);
 
 	if (cnt >= 30)
 		MSG(ERR, "%s, open session failed!!!\n", __func__);
