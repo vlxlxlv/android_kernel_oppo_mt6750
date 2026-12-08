@@ -273,7 +273,7 @@ static unsigned int charging_hw_init(void *data)
 
 	bq24196_set_en_hiz(0x0);
 	bq24196_set_force_20pct(0x0);
-	bq24196_set_vindpm(0x5); /* 4.28V VINDPM */	/* VIN DPM check 4.68V */
+	bq24196_set_vindpm(0x7); /* 4.44V VINDPM (OPPO 15131 AICL floor) */	/* VIN DPM check 4.68V */
 	bq24196_set_reg_rst(0x0);
 	bq24196_set_wdt_rst(0x1);	/* Kick watchdog */
 	bq24196_set_sys_min(0x5);	/* Minimum system voltage 3.5V */
