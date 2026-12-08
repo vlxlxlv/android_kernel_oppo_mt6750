@@ -138,7 +138,7 @@ static const struct file_operations cmdqDebugInstructionCountOp = {
 };
 #endif
 
-#if 0
+#if 1
 static u64 job_mapping_idx = 1;
 #endif
 static struct list_head job_mapping_list;
@@ -593,11 +593,91 @@ s32 cmdq_driver_ioctl_notify_engine(unsigned long param)
 	return true;
 }
 
+/* Legacy 3.10/M libdpframework cmdqCommandStruct (208 bytes, without userDebugStr) */
+typedef struct cmdqCommandStructLegacy {
+	uint32_t scenario;
+	uint32_t priority;
+	uint64_t engineFlag;
+	cmdqU32Ptr_t pVABase;
+	uint32_t blockSize;
+	cmdqReadRegStruct regRequest;
+	cmdqRegValueStruct regValue;
+	cmdqReadAddressStruct readAddress;
+	cmdqSecDataStruct secData;
+	uint32_t debugRegDump;
+	cmdqU32Ptr_t privateData;
+#ifdef CMDQ_PROFILE_MARKER_SUPPORT
+	cmdqProfileMarkerStruct profileMarker;
+#endif
+} cmdqCommandStructLegacy;
+
+typedef struct cmdqJobStructLegacy {
+	cmdqCommandStructLegacy command;
+	cmdqJobHandle_t hJob;
+} cmdqJobStructLegacy;
+
+#define CMDQ_IOCTL_EXEC_COMMAND_LEGACY _IOW(CMDQ_IOCTL_MAGIC_NUMBER, 3, cmdqCommandStructLegacy)
+#define CMDQ_IOCTL_ASYNC_JOB_EXEC_LEGACY _IOW(CMDQ_IOCTL_MAGIC_NUMBER, 5, cmdqJobStructLegacy)
+
+/* Legacy 3.10/M libdpframework cmdqDTSDataStruct (3236 bytes, 27 subsys entries -> 0x4ca4780b) */
+#define CMDQ_SUBSYS_MAX_COUNT_LEGACY (27)
+typedef struct cmdqDTSDataStructLegacy {
+	int32_t eventTable[CMDQ_SYNC_TOKEN_MAX];
+	SubsysStruct subsys[CMDQ_SUBSYS_MAX_COUNT_LEGACY];
+	uint32_t MDPBaseAddress[CMDQ_MAX_MDP_PA_BASE_COUNT];
+} cmdqDTSDataStructLegacy;
+
+#define CMDQ_IOCTL_QUERY_DTS_LEGACY _IOW(CMDQ_IOCTL_MAGIC_NUMBER, 11, cmdqDTSDataStructLegacy)
+
+static s32 cmdq_driver_ioctl_query_dts_legacy(unsigned long param)
+{
+	cmdqDTSDataStruct *pDtsData = cmdq_core_get_whole_DTS_Data();
+	cmdqDTSDataStructLegacy *pLegacy;
+
+	pLegacy = kzalloc(sizeof(*pLegacy), GFP_KERNEL);
+	if (!pLegacy)
+		return -ENOMEM;
+
+	/*
+	 * 3.18 inserted 8 UFOD_RAMA*_SOF events at 44..51 and 8 UFOD_RAMA*_EOF
+	 * events at 105..112. Remap hardware events back to 3.10/M libdpframework
+	 * enum indices while preserving SW sync tokens (>= 260).
+	 */
+	memcpy(pLegacy->eventTable, pDtsData->eventTable, sizeof(pLegacy->eventTable));
+	/* 44..96 <- 52..104 (MDP/DISP EOF, shifted by -8) */
+	memcpy(&pLegacy->eventTable[44], &pDtsData->eventTable[52], 53 * sizeof(int32_t));
+	/* 97..106 <- 113..122 (MUTEX0..9, 3.10 had 10 mutexes not 16) */
+	memcpy(&pLegacy->eventTable[97], &pDtsData->eventTable[113], 10 * sizeof(int32_t));
+	/* 107..112 <- 129..134 (DISP_RDMA0..2_UNDERRUN, DSI_TE, DSI0_TE, DSI1_TE) */
+	memcpy(&pLegacy->eventTable[107], &pDtsData->eventTable[129], 6 * sizeof(int32_t));
+	/* 113..117 <- 207..211 (ISP_PASS2_2..ISP_PASS1_0_EOF) */
+	memcpy(&pLegacy->eventTable[113], &pDtsData->eventTable[207], 5 * sizeof(int32_t));
+	/* 118..119 <- 247, 246 (CAMSV_2, CAMSV_1) */
+	pLegacy->eventTable[118] = pDtsData->eventTable[247];
+	pLegacy->eventTable[119] = pDtsData->eventTable[246];
+	/* 120..124 <- SENINF_FULL, VENC_EOF, JPEG_ENC_EOF, JPEG_DEC_EOF */
+	pLegacy->eventTable[120] = pDtsData->eventTable[234];
+	pLegacy->eventTable[121] = pDtsData->eventTable[235];
+	pLegacy->eventTable[122] = pDtsData->eventTable[236];
+	pLegacy->eventTable[123] = pDtsData->eventTable[237];
+	pLegacy->eventTable[124] = pDtsData->eventTable[240];
+	memcpy(pLegacy->subsys, pDtsData->subsys, sizeof(pLegacy->subsys));
+	memcpy(pLegacy->MDPBaseAddress, pDtsData->MDPBaseAddress, sizeof(pLegacy->MDPBaseAddress));
+
+	if (copy_to_user((void *)param, pLegacy, sizeof(*pLegacy))) {
+		kfree(pLegacy);
+		CMDQ_ERR("Copy legacy DTS info to user space failed\n");
+		return -EFAULT;
+	}
+	kfree(pLegacy);
+	return 0;
+}
+
 static long cmdq_ioctl(struct file *pFile, unsigned int code, unsigned long param)
 {
 	int32_t status;
 
-#if 0
+#if 1
 	struct cmdqCommandStruct command;
 	struct cmdqJobStruct job;
 	struct TaskStruct *pTask = NULL;
@@ -609,9 +689,13 @@ static long cmdq_ioctl(struct file *pFile, unsigned int code, unsigned long para
 	struct cmdq_job_mapping_struct *mapping_job = NULL, *tmp = NULL;
 #endif
 	switch (code) {
-#if 0
+#if 1
+	case CMDQ_IOCTL_EXEC_COMMAND_LEGACY:
 	case CMDQ_IOCTL_EXEC_COMMAND:
-		if (copy_from_user(&command, (void *)param, sizeof(cmdqCommandStruct)))
+		memset(&command, 0, sizeof(command));
+		if (copy_from_user(&command, (void *)param,
+			(code == CMDQ_IOCTL_EXEC_COMMAND_LEGACY) ?
+			sizeof(cmdqCommandStructLegacy) : sizeof(cmdqCommandStruct)))
 			return -EFAULT;
 
 		if (command.regRequest.count > CMDQ_MAX_DUMP_REG_COUNT ||
@@ -625,9 +709,19 @@ static long cmdq_ioctl(struct file *pFile, unsigned int code, unsigned long para
 		if (cmdq_driver_process_command_request(&command))
 			return -EFAULT;
 		break;
+	case CMDQ_IOCTL_ASYNC_JOB_EXEC_LEGACY:
 	case CMDQ_IOCTL_ASYNC_JOB_EXEC:
-		if (copy_from_user(&job, (void *)param, sizeof(cmdqJobStruct)))
-			return -EFAULT;
+		memset(&job, 0, sizeof(job));
+		if (code == CMDQ_IOCTL_ASYNC_JOB_EXEC_LEGACY) {
+			cmdqJobStructLegacy job_legacy;
+			if (copy_from_user(&job_legacy, (void *)param, sizeof(job_legacy)))
+				return -EFAULT;
+			memcpy(&job.command, &job_legacy.command, sizeof(job_legacy.command));
+			job.hJob = job_legacy.hJob;
+		} else {
+			if (copy_from_user(&job, (void *)param, sizeof(cmdqJobStruct)))
+				return -EFAULT;
+		}
 
 		if (job.command.regRequest.count > CMDQ_MAX_DUMP_REG_COUNT ||
 			!job.command.blockSize ||
@@ -692,7 +786,15 @@ static long cmdq_ioctl(struct file *pFile, unsigned int code, unsigned long para
 			list_add_tail(&mapping_job->list_entry, &job_mapping_list);
 			mutex_unlock(&cmdq_job_mapping_list_mutex);
 
-			if (copy_to_user((void *)param, (void *)&job, sizeof(cmdqJobStruct))) {
+			if (code == CMDQ_IOCTL_ASYNC_JOB_EXEC_LEGACY) {
+				cmdqJobStructLegacy job_legacy;
+				memcpy(&job_legacy.command, &job.command, sizeof(job_legacy.command));
+				job_legacy.hJob = job.hJob;
+				if (copy_to_user((void *)param, (void *)&job_legacy, sizeof(job_legacy))) {
+					CMDQ_ERR("CMDQ_IOCTL_ASYNC_JOB_EXEC_LEGACY copy_to_user failed\n");
+					return -EFAULT;
+				}
+			} else if (copy_to_user((void *)param, (void *)&job, sizeof(cmdqJobStruct))) {
 				CMDQ_ERR("CMDQ_IOCTL_ASYNC_JOB_EXEC copy_to_user failed\n");
 				return -EFAULT;
 			}
@@ -887,6 +989,9 @@ static long cmdq_ioctl(struct file *pFile, unsigned int code, unsigned long para
 	case CMDQ_IOCTL_QUERY_CAP_BITS:
 		status = cmdq_driver_ioctl_query_cap_bits(param);
 		break;
+	case CMDQ_IOCTL_QUERY_DTS_LEGACY:
+		status = cmdq_driver_ioctl_query_dts_legacy(param);
+		break;
 	case CMDQ_IOCTL_QUERY_DTS:
 		status = cmdq_driver_ioctl_query_dts(param);
 		break;
@@ -926,13 +1031,16 @@ static long cmdq_ioctl_compat(struct file *pFile, unsigned int code, unsigned lo
 {
 	switch (code) {
 	case CMDQ_IOCTL_QUERY_USAGE:
+	case CMDQ_IOCTL_EXEC_COMMAND_LEGACY:
 	case CMDQ_IOCTL_EXEC_COMMAND:
+	case CMDQ_IOCTL_ASYNC_JOB_EXEC_LEGACY:
 	case CMDQ_IOCTL_ASYNC_JOB_EXEC:
 	case CMDQ_IOCTL_ASYNC_JOB_WAIT_AND_CLOSE:
 	case CMDQ_IOCTL_ALLOC_WRITE_ADDRESS:
 	case CMDQ_IOCTL_FREE_WRITE_ADDRESS:
 	case CMDQ_IOCTL_READ_ADDRESS_VALUE:
 	case CMDQ_IOCTL_QUERY_CAP_BITS:
+	case CMDQ_IOCTL_QUERY_DTS_LEGACY:
 	case CMDQ_IOCTL_QUERY_DTS:
 	case CMDQ_IOCTL_NOTIFY_ENGINE:
 	case CMDQ_IOCTL_ASYNC_EXEC:
@@ -1106,6 +1214,10 @@ static int cmdq_probe(struct platform_device *pDevice)
 		return -EFAULT;
 	}
 #endif
+
+	/* legacy global ioctl access point (/proc/mtk_cmdq) for M/L libdpframework */
+	if (NULL == proc_create(CMDQ_DRIVER_DEVICE_NAME, 0666, NULL, &cmdqOP))
+		CMDQ_ERR("create /proc/%s failed\n", CMDQ_DRIVER_DEVICE_NAME);
 
 	/* proc debug access point */
 	cmdq_create_debug_entries();
