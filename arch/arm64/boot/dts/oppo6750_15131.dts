@@ -455,7 +455,7 @@
 
 		home {
 			label = "Home";
-			linux,code = <102>;
+			linux,code = <172>;
 			gpios = <&pio 22 1>;
 			debounce-interval = <20>;
 			gpio-key,wakeup;
