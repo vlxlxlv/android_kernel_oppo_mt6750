@@ -1168,7 +1168,6 @@ void AudDrv_APLL24M_Clk_Off(void)
 		if (aud_clks[CLOCK_TOP_AUD_MUX2].clk_prepare) {
 			clk_disable(aud_clks[CLOCK_TOP_AUD_MUX2].clock);
 
-			pr_err("%s [CCF]Aud clk_disable CLOCK_TOP_AUD_MUX2 fail", __func__);
 
 		} else {
 			pr_err

@@ -131,6 +131,10 @@ static const char const *InterModemPcm_ASRC_Switch[] = { "Off", "On" };
 static const char const *Audio_Debug_Setting[] = { "Off", "On" };
 static const char const *Audio_IPOH_State[] = { "Off", "On" };
 static const char const *Audio_I2S1_Setting[] = { "Off", "On" };
+static const char const *Audio_I2S0DI_Setting[] = { "Off", "On" };
+static const char const *Audio_I2S3_Setting[] = { "Off", "On" };
+static bool AudioI2S0DISetting;
+static bool AudioI2S3Setting;
 static const char * const audio_dctrim_flag_setting[] = { "Not_Yet", "Calibrated" };
 
 #define MAX_HP_GAIN_LEVEL (19)
@@ -580,6 +584,34 @@ static int AudioI2S1_Setting_Get(struct snd_kcontrol *kcontrol,
 {
 	pr_warn("%s()\n", __func__);
 	ucontrol->value.enumerated.item[0] = AudioI2S1Setting;
+	return 0;
+}
+
+static int AudioI2S0_Setting_Set(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
+{
+	if (ucontrol->value.enumerated.item[0] >= ARRAY_SIZE(Audio_I2S0DI_Setting))
+		return -EINVAL;
+	AudioI2S0DISetting = ucontrol->value.enumerated.item[0];
+	return 0;
+}
+
+static int AudioI2S0_Setting_Get(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
+{
+	ucontrol->value.enumerated.item[0] = AudioI2S0DISetting;
+	return 0;
+}
+
+static int AudioI2S3_Setting_Set(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
+{
+	if (ucontrol->value.enumerated.item[0] >= ARRAY_SIZE(Audio_I2S3_Setting))
+		return -EINVAL;
+	AudioI2S3Setting = ucontrol->value.enumerated.item[0];
+	return 0;
+}
+
+static int AudioI2S3_Setting_Get(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
+{
+	ucontrol->value.enumerated.item[0] = AudioI2S3Setting;
 	return 0;
 }
 
@@ -1219,6 +1251,11 @@ static const struct soc_enum Audio_Routing_Enum[] = {
 	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(audio_dctrim_flag_setting), audio_dctrim_flag_setting),
 };
 
+static const struct soc_enum Audio_Oppo_I2S_Enum[] = {
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(Audio_I2S0DI_Setting), Audio_I2S0DI_Setting),
+	SOC_ENUM_SINGLE_EXT(ARRAY_SIZE(Audio_I2S3_Setting), Audio_I2S3_Setting),
+};
+
 static const struct snd_kcontrol_new Audio_snd_routing_controls[] = {
 	SOC_ENUM_EXT("Audio_SineGen_Switch", Audio_Routing_Enum[0],
 		     Audio_SideGen_Get, Audio_SideGen_Set),
@@ -1246,6 +1283,10 @@ static const struct snd_kcontrol_new Audio_snd_routing_controls[] = {
 		     Audio_Ipoh_Setting_Get, Audio_Ipoh_Setting_Set),
 	SOC_ENUM_EXT("Audio_I2S1_Setting", Audio_Routing_Enum[8],
 		     AudioI2S1_Setting_Get, AudioI2S1_Setting_Set),
+	SOC_ENUM_EXT("Audio_I2S0_Setting", Audio_Oppo_I2S_Enum[0],
+		     AudioI2S0_Setting_Get, AudioI2S0_Setting_Set),
+	SOC_ENUM_EXT("Audio_I2S3_Setting", Audio_Oppo_I2S_Enum[1],
+		     AudioI2S3_Setting_Get, AudioI2S3_Setting_Set),
 	SOC_SINGLE_EXT("Audio_LowLatency_Debug", SND_SOC_NOPM, 0, 0x20000, 0,
 	Audio_LowLatencyDebug_Get, Audio_LowLatencyDebug_Set),
 #ifdef AUDIO_DL2_ISR_COPY_SUPPORT

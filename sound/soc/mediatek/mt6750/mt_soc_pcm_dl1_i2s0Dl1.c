@@ -488,7 +488,8 @@ static int mtk_pcm_I2S0dl1_prepare(struct snd_pcm_substream *substream)
 			SetMemoryPathEnable(Soc_Aud_Digital_Block_I2S_OUT_2, true);
 			/* Afe_Set_Reg(AFE_I2S_CON, Audio_I2S_Dac | 0x1, MASK_ALL);
 			//6752 TODO: fix fm playback then mp3, i2s_con is misconfigured... */
-			Afe_Set_Reg(AFE_I2S_CON3, u32AudioI2S | 1, AFE_MASK_ALL);
+			Afe_Set_Reg(AFE_I2S_CON3, u32AudioI2S, AFE_MASK_ALL);
+			Afe_Set_Reg(AFE_I2S_CON3, 0x1, 0x1);
 		} else
 			SetMemoryPathEnable(Soc_Aud_Digital_Block_I2S_OUT_2, true);
 
