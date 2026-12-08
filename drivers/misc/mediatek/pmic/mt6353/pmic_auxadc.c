@@ -583,7 +583,7 @@ unsigned int PMIC_IMM_GetOneChannelValue(pmic_adc_ch_list_enum dwChannel, int de
 		wake_unlock(&pmicAuxadc_irq_lock);
 		return -1;
 	}
-	PMICLOG2("[AUXADC] ch:%d(%x, %x, %x, %x)\n", dwChannel, adc_result,
+	pr_debug("[AUXADC] ch:%d(%x, %x, %x, %x)\n", dwChannel, adc_result,
 		ret_data, g_pmic_pad_vbif28_vol, pmic_get_register_value(PMIC_BATON_TDET_EN));
 	mutex_unlock(&pmic_adc_mutex);
 	wake_unlock(&pmicAuxadc_irq_lock);

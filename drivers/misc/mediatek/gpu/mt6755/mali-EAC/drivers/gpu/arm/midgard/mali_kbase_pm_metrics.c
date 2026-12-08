@@ -232,7 +232,7 @@ int mtk_set_mt_gpufreq_target(int freq_id)
        return mt_gpufreq_target(freq_id);
     }else{
         mtk_set_power_on_freq_flag(freq_id);
-        pr_alert("MALI: VGPU power is off, ignore set freq: %d. \n",freq_id);
+        pr_debug("MALI: VGPU power is off, ignore set freq: %d. \n",freq_id);
     }
     return -1;
 
