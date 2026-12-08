@@ -137,6 +137,7 @@
 /* TOUCH end */
 
 &kd_camera_hw1 {
+	vcamd_sub-supply = <&mt_pmic_vcamd_ldo_reg>;
 	pinctrl-names = "default",
 			"cam0_rst0", "cam0_rst1", "cam0_pnd0", "cam0_pnd1",
 			"cam1_rst0", "cam1_rst1", "cam1_pnd0", "cam1_pnd1",
