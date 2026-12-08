@@ -994,7 +994,7 @@ static int kpd_pdrv_probe(struct platform_device *pdev)
 		kpd_delete_attr(&kpd_pdrv.driver);
 		return err;
 	}
-	kpd_home_key_init();
+	/* home key handled by gpio-keys */
 	kpd_info("%s Done\n", __func__);
 	return 0;
 }
