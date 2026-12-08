@@ -807,7 +807,7 @@ static irqreturn_t kpd_home_irq_handler(int irq, void *dev_id)
 	return IRQ_HANDLED;
 }
 
-static void kpd_home_key_init(void)
+static void __maybe_unused kpd_home_key_init(void)
 {
 	struct device_node *node;
 	u32 debounce[2] = { 0, 32000 };
