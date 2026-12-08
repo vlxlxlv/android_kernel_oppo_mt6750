@@ -1551,7 +1551,7 @@ static int mt_spi_probe(struct platform_device *pdev)
 		}
 #if !defined(CONFIG_MTK_CLKMGR)
 		ms->clk_main = devm_clk_get(&pdev->dev, "main");
-	if (!IS_ERR(ms->clk_main))
+	if (!IS_ERR(ms->clk_main) && pdev->id == 0)
 		globle_spi_clk = ms->clk_main;
 		if (IS_ERR(ms->clk_main)) {
 			dev_err(&pdev->dev,
