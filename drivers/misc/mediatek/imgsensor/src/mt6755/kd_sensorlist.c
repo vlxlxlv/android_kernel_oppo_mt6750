@@ -1661,8 +1661,6 @@ inline static int adopt_CAMERA_HW_GetInfo2(void *pBuf)
 
 	for (i = 0; i < 2; i++) {
 	   pInfo[i] =  &ginfo[i];
-	pInfo[i]->SensorHorFOV = 0;
-	pInfo[i]->SensorVerFOV = 0;
 	   pConfig[i] =  kmalloc(sizeof(MSDK_SENSOR_CONFIG_STRUCT), GFP_KERNEL);
 	   pInfo1[i] =	&ginfo1[i];
 	   pConfig1[i] =  kmalloc(sizeof(MSDK_SENSOR_CONFIG_STRUCT), GFP_KERNEL);
@@ -1810,8 +1808,6 @@ inline static int adopt_CAMERA_HW_GetInfo2(void *pBuf)
 	pSensorInfo->SCAM_CRC_En                             = pInfo[IDNum]->SCAM_CRC_En;
 	pSensorInfo->SCAM_SOF_src                            = pInfo[IDNum]->SCAM_SOF_src;
 	pSensorInfo->SCAM_Timout_Cali                        = pInfo[IDNum]->SCAM_Timout_Cali;
-	pSensorInfo->SensorHorFOV                            = pInfo[IDNum]->SensorHorFOV;
-	pSensorInfo->SensorVerFOV                            = pInfo[IDNum]->SensorVerFOV;
 
     /* TO get preview value */
     ScenarioId[0] = ScenarioId[1] = MSDK_SCENARIO_ID_CUSTOM1;
@@ -2878,10 +2874,15 @@ static inline int kdSetSensorMclk(int *pBuf)
 
 	Check_ccf_clk();
 	if (1 == pSensorCtrl->on) {
+			ret = clk_prepare_enable(g_camclk_camtg_sel);
 			if (pSensorCtrl->freq == 1 /*CAM_PLL_48_GROUP */)
 				   ret = clk_set_parent(g_camclk_camtg_sel, g_camclk_univpll_d26);
 			else if (pSensorCtrl->freq == 2 /*CAM_PLL_52_GROUP */)
 				   ret = clk_set_parent(g_camclk_camtg_sel, g_camclk_univpll2_d2);
+			ret = clk_prepare_enable(g_camclk_scam_sel);
+	} else {
+			clk_disable_unprepare(g_camclk_camtg_sel);
+			clk_disable_unprepare(g_camclk_scam_sel);
 	}
 #endif
     return ret;
@@ -3119,9 +3120,9 @@ static int compat_get_acdk_sensor_getinfo_struct(
     err |= put_user(compat_ptr(p), &data->pInfo[0]);
     err = get_user(p, &data32->pInfo[1]);
     err |= put_user(compat_ptr(p), &data->pInfo[1]);
-    err = get_user(p, &data32->pInfo[0]);
+    err |= get_user(p, &data32->pConfig[0]);
     err |= put_user(compat_ptr(p), &data->pConfig[0]);
-    err = get_user(p, &data32->pInfo[1]);
+    err |= get_user(p, &data32->pConfig[1]);
     err |= put_user(compat_ptr(p), &data->pConfig[1]);
 
     return err;
@@ -3398,7 +3399,7 @@ static long CAMERA_HW_Ioctl_Compat(struct file *filp, unsigned int cmd, unsigned
     PK_DBG("[CAMERA SENSOR] KDIMGSENSORIOC_X_GETRESOLUTION2\n");
 
     data32 = compat_ptr(arg);
-    data = compat_alloc_user_space(sizeof(data));
+    data = compat_alloc_user_space(sizeof(*data));
     if (data == NULL)
         return -EFAULT;
     PK_DBG("[CAMERA SENSOR] compat_get_acdk_sensor_resolution_info_struct\n");
