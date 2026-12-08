@@ -23,6 +23,10 @@ extern const struct file_operations random_fops, urandom_fops;
 #endif
 
 unsigned int get_random_int(void);
+static inline u32 get_random_u32(void)
+{
+	return get_random_int();
+}
 unsigned long get_random_long(void);
 unsigned long randomize_range(unsigned long start, unsigned long end, unsigned long len);
 
