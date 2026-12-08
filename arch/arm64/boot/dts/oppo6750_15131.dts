@@ -566,3 +566,11 @@
 	pinctrl-0 = <&fpc_pins>;
 	status = "okay";
 };
+
+&i2c1 {
+	apds9921@53 {
+		compatible = "mediatek,apds9921";
+		reg = <0x53>;
+		status = "okay";
+	};
+};
