@@ -87,7 +87,7 @@ static u32 strobe_Res;
 static u32 strobe_Timeus;
 static BOOL g_strobe_On;
 
-static int gDuty = -1;
+static int gDuty = 0;
 static int g_timeOutTimeMs;
 
 static DEFINE_MUTEX(g_strobeSem);
@@ -105,7 +105,7 @@ static struct work_struct workTimeOut;
 
 
 static int gIsTorch[18] = { 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-static int gLedDuty[18] = { 0, 32, 64, 96, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+static int gLedDuty[18] = { 0, 32, 48, 64, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
 
 /* current(mA) 50,94,141,188,281,375,469,563,656,750,844,938,1031,1125,1220,1313,1406,1500 */
 
@@ -328,7 +328,7 @@ int FL_Disable(void)
 	int buf[2];
 
 	buf[0] = 10;
-	buf[1] = 0x70;
+	buf[1] = 0x00; /* OPPO 15131 LM3642 disable */
 	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 	PK_DBG(" FL_Disable line=%d\n", __LINE__);
 	return 0;
@@ -338,8 +338,8 @@ int FL_dim_duty(kal_uint32 duty)
 {
 	int buf[2];
 
-	if (duty > 17)
-		duty = 17;
+	if (duty > 12)
+		duty = 12; /* OPPO 15131 limit max flash current to 1A */
 	if (duty < 0)
 		duty = 0;
 	gDuty = duty;
@@ -357,12 +357,16 @@ int FL_Init(void)
 {
 	int buf[2];
 
-	buf[0] = 0;
-	buf[1] = 0x80;
+	buf[0] = 0x0a;
+	buf[1] = 0x00;
 	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 
-	buf[0] = 8;
-	buf[1] = 0x7;
+	buf[0] = 0x08;
+	buf[1] = 0x04; /* OPPO 15131 LM3642 ramp/timeout */
+	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
+
+	buf[0] = 0x09;
+	buf[1] = 0x1A; /* OPPO 15131 LM3642 default current */
 	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 
 	PK_DBG(" FL_Init line=%d\n", __LINE__);
@@ -446,7 +450,10 @@ static int constant_flashlight_ioctl(unsigned int cmd, unsigned long arg)
 	case FLASH_IOC_SET_ONOFF:
 		PK_DBG("FLASHLIGHT_ONOFF: %d\n", (int)arg);
 		if (arg == 1) {
-			if (g_timeOutTimeMs != 0) {
+			/* Never apply strobe safety timeout in continuous Torch mode */
+			if (gDuty >= 0 && gDuty < 18 && gIsTorch[gDuty] == 1) {
+				hrtimer_cancel(&g_timeOutTimer);
+			} else if (g_timeOutTimeMs != 0) {
 				ktime_t ktime;
 
 				ktime = ktime_set(0, g_timeOutTimeMs * 1000000);
