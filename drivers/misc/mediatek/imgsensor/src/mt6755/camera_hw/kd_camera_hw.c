@@ -235,6 +235,37 @@ PowerUp PowerOnList = {
 	   {RST, Vol_High, 0}
 	   },
 	  },
+	 {SENSOR_DRVNAME_S5K3L8_MIPI_RAW,
+	  {
+	   {RST, Vol_Low, 0},
+	   {SensorMCLK, Vol_High, 0},
+	   {DVDD, Vol_1200, 0},
+	   {AVDD, Vol_2800, 0},
+	   {DOVDD, Vol_1800, 0},
+	   {AFVDD, Vol_2800, 5},
+	   {RST, Vol_High, 0}
+	  },
+	 },
+	 {SENSOR_DRVNAME_OV8865_MIPI_RAW,
+	  {
+	   {RST, Vol_Low, 0},
+	   {SensorMCLK, Vol_High, 1},
+	   {AVDD, Vol_2800, 1},
+	   {DOVDD, Vol_1800, 1},
+	   {DVDD, Vol_1200, 1},
+	   {RST, Vol_High, 1}
+	  },
+	 },
+	 {SENSOR_DRVNAME_S5K3P3SP_MIPI_RAW,
+	  {
+	   {RST, Vol_Low, 1},
+	   {SensorMCLK, Vol_High, 1},
+	   {AVDD, Vol_2800, 1},
+	   {DOVDD, Vol_1800, 1},
+	   {DVDD, Vol_1200, 1},
+	   {RST, Vol_High, 5}
+	  },
+	 },
          {SENSOR_DRVNAME_S5K3P3SX_MIPI_RAW,
           {
            {SensorMCLK, Vol_High, 0},
