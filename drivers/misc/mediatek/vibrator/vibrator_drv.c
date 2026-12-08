@@ -156,8 +156,8 @@ static void vibrator_enable(struct timed_output_dev *dev, int value)
 		/* VIB_DEBUG("vibrator_enable: vibrator cust timer: %d\n",
 			  hw->vib_timer); */
 		/* Ensure short haptic pulses (e.g. Android 10 navbar virtual keys) spin up the ERM motor */
-		if (value > 0 && value < hw->vib_timer)
-			value = hw->vib_timer;
+		if (value > 0 && value < 35)
+			value = 35;
 #endif
 
 		value = (value > 15000 ? 15000 : value);
