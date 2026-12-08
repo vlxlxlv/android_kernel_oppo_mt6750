@@ -10,7 +10,6 @@
 #include <linux/fs.h>
 #include <linux/mm.h>
 #include <linux/delay.h>
-#include <linux/dma-mapping.h>
 #include <linux/miscdevice.h>
 #include <linux/mutex.h>
 #include <linux/i2c.h>
@@ -22,66 +21,12 @@
 #include "AudDrv_NXP_ioctl.h"
 
 #define NXPEXTSPK_I2C_DEVNAME "i2c_TFA98XX"
-#define RW_BUFFER_LENGTH 256
+#define RW_BUFFER_LENGTH 8192
 #define I2C_MASTER_CLOCK 400
 
 static struct i2c_client *new_client;
-static void *TfaI2CDMABuf_va;
-static dma_addr_t TfaI2CDMABuf_pa;
+static char *g_rw_buf;
 static DEFINE_MUTEX(nxp_i2c_lock);
-
-static int nxp_i2c_master_send(struct i2c_client *client, const char *buf, int count)
-{
-	int ret;
-	struct i2c_adapter *adap = client->adapter;
-	struct i2c_msg msg;
-
-	msg.timing = I2C_MASTER_CLOCK;
-	if (count <= 8) {
-		msg.addr = client->addr & I2C_MASK_FLAG;
-		msg.flags = client->flags & I2C_M_TEN;
-		msg.len = count;
-		msg.buf = (char *)buf;
-	} else {
-		if (!TfaI2CDMABuf_va)
-			return -ENOMEM;
-		memcpy(TfaI2CDMABuf_va, buf, count);
-		msg.addr = (client->addr & I2C_MASK_FLAG) | I2C_DMA_FLAG;
-		msg.flags = client->flags & I2C_M_TEN;
-		msg.len = count;
-		msg.buf = (char *)(uintptr_t)TfaI2CDMABuf_pa;
-	}
-	msg.ext_flag = client->ext_flag;
-	ret = i2c_transfer(adap, &msg, 1);
-	return (ret == 1) ? count : ret;
-}
-
-static int nxp_i2c_master_recv(struct i2c_client *client, char *buf, int count)
-{
-	int ret;
-	struct i2c_adapter *adap = client->adapter;
-	struct i2c_msg msg;
-
-	msg.timing = I2C_MASTER_CLOCK;
-	msg.flags = (client->flags & I2C_M_TEN) | I2C_M_RD;
-	msg.len = count;
-	msg.ext_flag = client->ext_flag;
-
-	if (count <= 8) {
-		msg.addr = client->addr & I2C_MASK_FLAG;
-		msg.buf = buf;
-		ret = i2c_transfer(adap, &msg, 1);
-	} else {
-		if (!TfaI2CDMABuf_va)
-			return -ENOMEM;
-		msg.addr = (client->addr & I2C_MASK_FLAG) | I2C_DMA_FLAG;
-		msg.buf = (char *)(uintptr_t)TfaI2CDMABuf_pa;
-		ret = i2c_transfer(adap, &msg, 1);
-		if (ret == 1)
-			memcpy(buf, TfaI2CDMABuf_va, count);
-	}
-	return (ret == 1) ? count : ret;
-}
 
 static int AudDrv_nxpspk_open(struct inode *inode, struct file *fp)
 {
@@ -91,18 +36,20 @@ static int AudDrv_nxpspk_open(struct inode *inode, struct file *fp)
 static ssize_t AudDrv_nxpspk_write(struct file *fp, const char __user *data,
 				   size_t count, loff_t *offset)
 {
-	char kbuf[RW_BUFFER_LENGTH];
 	int ret;
 
-	if (!new_client)
+	if (!new_client || !g_rw_buf)
 		return -ENODEV;
 	if (count > RW_BUFFER_LENGTH)
 		count = RW_BUFFER_LENGTH;
-	if (copy_from_user(kbuf, data, count))
-		return -EFAULT;
 
 	mutex_lock(&nxp_i2c_lock);
-	ret = nxp_i2c_master_send(new_client, kbuf, count);
+	if (copy_from_user(g_rw_buf, data, count)) {
+		mutex_unlock(&nxp_i2c_lock);
+		return -EFAULT;
+	}
+	new_client->timing = I2C_MASTER_CLOCK;
+	ret = i2c_master_send(new_client, g_rw_buf, count);
 	mutex_unlock(&nxp_i2c_lock);
 	return ret;
 }
@@ -110,21 +57,19 @@ static ssize_t AudDrv_nxpspk_write(struct file *fp, const char __user *data,
 static ssize_t AudDrv_nxpspk_read(struct file *fp, char __user *data,
 				  size_t count, loff_t *offset)
 {
-	char kbuf[RW_BUFFER_LENGTH];
 	int ret;
 
-	if (!new_client)
+	if (!new_client || !g_rw_buf)
 		return -ENODEV;
 	if (count > RW_BUFFER_LENGTH)
 		count = RW_BUFFER_LENGTH;
 
 	mutex_lock(&nxp_i2c_lock);
-	ret = nxp_i2c_master_recv(new_client, kbuf, count);
+	new_client->timing = I2C_MASTER_CLOCK;
+	ret = i2c_master_recv(new_client, g_rw_buf, count);
+	if (ret > 0 && copy_to_user(data, g_rw_buf, ret))
+		ret = -EFAULT;
 	mutex_unlock(&nxp_i2c_lock);
-	if (ret < 0)
-		return ret;
-	if (copy_to_user(data, kbuf, ret))
-		return -EFAULT;
 	return ret;
 }
 
@@ -166,6 +111,10 @@ static int NXPExtSpk_i2c_probe(struct i2c_client *client, const struct i2c_devic
 	pr_info("tfa9890: probe addr=0x%02x\n", client->addr);
 	new_client = client;
 
+	g_rw_buf = kzalloc(RW_BUFFER_LENGTH, GFP_KERNEL);
+	if (!g_rw_buf)
+		return -ENOMEM;
+
 	rst_gpio = of_get_named_gpio(client->dev.of_node, "rst-gpio", 0);
 	if (gpio_is_valid(rst_gpio)) {
 		if (!gpio_request(rst_gpio, "tfa9890_rst")) {
@@ -177,27 +126,22 @@ static int NXPExtSpk_i2c_probe(struct i2c_client *client, const struct i2c_devic
 		}
 	}
 
-	client->dev.coherent_dma_mask = DMA_BIT_MASK(32);
-	TfaI2CDMABuf_va = dma_alloc_coherent(&client->dev, 4096, &TfaI2CDMABuf_pa, GFP_KERNEL);
-	if (!TfaI2CDMABuf_va)
-		pr_err("tfa9890: dma_alloc_coherent failed\n");
-
 	ret = misc_register(&AudDrv_nxpspk_device);
 	if (ret) {
 		pr_err("tfa9890: misc_register failed (%d)\n", ret);
+		kfree(g_rw_buf);
+		g_rw_buf = NULL;
 		return ret;
 	}
-	pr_info("tfa9890: /dev/i2c0_tfa9890 registered successfully\n");
+	pr_info("tfa9890: /dev/i2c0_tfa9890 registered (8KB buffer)\n");
 	return 0;
 }
 
 static int NXPExtSpk_i2c_remove(struct i2c_client *client)
 {
 	misc_deregister(&AudDrv_nxpspk_device);
-	if (TfaI2CDMABuf_va) {
-		dma_free_coherent(&client->dev, 4096, TfaI2CDMABuf_va, TfaI2CDMABuf_pa);
-		TfaI2CDMABuf_va = NULL;
-	}
+	kfree(g_rw_buf);
+	g_rw_buf = NULL;
 	new_client = NULL;
 	return 0;
 }
