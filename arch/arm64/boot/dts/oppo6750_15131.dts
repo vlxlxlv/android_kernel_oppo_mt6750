@@ -574,3 +574,10 @@
 		status = "okay";
 	};
 };
+
+&i2c3 {
+	bq24196@6b {
+		compatible = "oppo,bq24196-charger";
+		reg = <0x6b>;
+	};
+};

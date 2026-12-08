@@ -25,6 +25,14 @@ config MTK_RT9466_SUPPORT
 	  Say n and choose other chargers.
 	  This driver uses I2C bus.
 
+
+config MTK_BQ24196_SUPPORT
+	bool "MTK_BQ24196_SUPPORT"
+	select MTK_SWITCH_INPUT_OUTPUT_CURRENT_SUPPORT
+	default n
+	---help---
+	  Mediatek TI BQ24196 switching charger driver.
+
 config MTK_BQ25896_SUPPORT
 	bool "MTK_BQ25896_SUPPORT"
 	select MTK_SWITCH_INPUT_OUTPUT_CURRENT_SUPPORT
