@@ -1134,6 +1134,9 @@ static int mtk_gpio_set_debounce(struct gpio_chip *chip, unsigned offset,
 	unsigned debounce)
 {
 #ifdef CONFIG_MTK_EIC
+	/* MT6755 only has HW debounce on EINT 0..15; EINT >= 16 SW debounce breaks dual-edge gpio-keys */
+	if (offset >= 16)
+		return -ENOSYS;
 	mt_eint_set_hw_debounce(offset, debounce);
 	return 0;
 #else
