@@ -431,7 +431,6 @@ static int led_switch_breath_pmic(enum mt65xx_led_pmic pmic_type,
 		case MT65XX_LED_PMIC_NLED_ISINK0:
 			pmic_set_register_value(PMIC_ISINK_CH0_MODE, ISINK_BREATH_MODE);
 			pmic_set_register_value(PMIC_ISINK_CH0_STEP, ISINK_3);
-			pmic_set_register_value(PMIC_ISINK_BREATH0_TRF_SEL, 0x04);
 			pmic_set_register_value(PMIC_ISINK_BREATH0_TR1_SEL, 0x04);
 			pmic_set_register_value(PMIC_ISINK_BREATH0_TR2_SEL, 0x04);
 			pmic_set_register_value(PMIC_ISINK_BREATH0_TF1_SEL, 0x04);
@@ -968,10 +967,23 @@ int mt_brightness_set_pmic(enum mt65xx_led_pmic pmic_type, u32 level, u32 div)
 		#if defined(CONFIG_MTK_PMIC_CHIP_MT6353)
 		pmic_set_register_value(PMIC_CLK_DRV_32K_CK_PDN, 0x0);	/* Disable power down */
 		pmic_set_register_value(PMIC_CLK_DRV_ISINK0_CK_PDN, 0);
-		pmic_set_register_value(PMIC_ISINK_CH0_MODE, ISINK_PWM_MODE);
-		pmic_set_register_value(PMIC_ISINK_CH0_STEP, ISINK_3);	/* 16mA */
-		pmic_set_register_value(PMIC_ISINK_DIM0_DUTY, 15);
-		pmic_set_register_value(PMIC_ISINK_DIM0_FSEL, ISINK_1KHZ);
+		if (level == 1) {
+			pmic_set_register_value(PMIC_ISINK_CH0_MODE, ISINK_BREATH_MODE);
+			pmic_set_register_value(PMIC_ISINK_CH0_STEP, ISINK_3);
+			pmic_set_register_value(PMIC_ISINK_BREATH0_TR1_SEL, 0x04);
+			pmic_set_register_value(PMIC_ISINK_BREATH0_TR2_SEL, 0x04);
+			pmic_set_register_value(PMIC_ISINK_BREATH0_TF1_SEL, 0x04);
+			pmic_set_register_value(PMIC_ISINK_BREATH0_TF2_SEL, 0x04);
+			pmic_set_register_value(PMIC_ISINK_BREATH0_TON_SEL, 0x02);
+			pmic_set_register_value(PMIC_ISINK_BREATH0_TOFF_SEL, 0x03);
+			pmic_set_register_value(PMIC_ISINK_DIM0_DUTY, 15);
+			pmic_set_register_value(PMIC_ISINK_DIM0_FSEL, 11);
+		} else {
+			pmic_set_register_value(PMIC_ISINK_CH0_MODE, ISINK_PWM_MODE);
+			pmic_set_register_value(PMIC_ISINK_CH0_STEP, ISINK_3);	/* 16mA */
+			pmic_set_register_value(PMIC_ISINK_DIM0_DUTY, 15);
+			pmic_set_register_value(PMIC_ISINK_DIM0_FSEL, ISINK_1KHZ);
+		}
 		#else
 		pmic_set_register_value(MT6351_PMIC_RG_DRV_32K_CK_PDN, 0x0);	/* Disable power down */
 		pmic_set_register_value(MT6351_PMIC_RG_DRV_ISINK0_CK_PDN, 0);
