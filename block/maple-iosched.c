@@ -12,6 +12,12 @@
 #include <linux/bio.h>
 #include <linux/module.h>
 #include <linux/slab.h>
+
+#ifndef rq_fifo_time
+#define rq_fifo_time(rq) ((unsigned long)(rq)->fifo_time)
+#define rq_set_fifo_time(rq, exp) ((rq)->fifo_time = (exp))
+#endif
+
 #include <linux/init.h>
 #ifdef CONFIG_POWERSUSPEND
 #include <linux/powersuspend.h>
