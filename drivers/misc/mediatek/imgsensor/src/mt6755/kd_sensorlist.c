@@ -2664,7 +2664,7 @@ inline static int  adopt_CAMERA_HW_FeatureControl(void *pBuf)
 
 			if (copy_to_user
 			    ((void __user *)usr_ptr, (void *)pPdaf_data,
-			     (kal_uint32) (*(pFeaturePara_64 + 2)))) {
+			     min_t(size_t, (kal_uint32)(*(pFeaturePara_64 + 2)), 2048))) {
 				PK_DBG("[CAMERA_HW]ERROR: copy_to_user fail \n");
 			}
 			kfree(pPdaf_data);

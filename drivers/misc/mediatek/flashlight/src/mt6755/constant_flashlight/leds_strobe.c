@@ -146,7 +146,12 @@ struct LM3642_chip_data {
 static int LM3642_write_reg(struct i2c_client *client, u8 reg, u8 val)
 {
 	int ret = 0;
-	struct LM3642_chip_data *chip = i2c_get_clientdata(client);
+	struct LM3642_chip_data *chip;
+	if (!client)
+		return -ENODEV;
+	chip = i2c_get_clientdata(client);
+	if (!chip)
+		return -ENODEV;
 
 	mutex_lock(&chip->lock);
 	ret = i2c_smbus_write_byte_data(client, reg, val);
@@ -160,7 +165,12 @@ static int LM3642_write_reg(struct i2c_client *client, u8 reg, u8 val)
 static int LM3642_read_reg(struct i2c_client *client, u8 reg)
 {
 	int val = 0;
-	struct LM3642_chip_data *chip = i2c_get_clientdata(client);
+	struct LM3642_chip_data *chip;
+	if (!client)
+		return -ENODEV;
+	chip = i2c_get_clientdata(client);
+	if (!chip)
+		return -ENODEV;
 
 	mutex_lock(&chip->lock);
 	val = i2c_smbus_read_byte_data(client, reg);
@@ -230,7 +240,12 @@ err_chip_init:
 
 static int LM3642_remove(struct i2c_client *client)
 {
-	struct LM3642_chip_data *chip = i2c_get_clientdata(client);
+	struct LM3642_chip_data *chip;
+	if (!client)
+		return -ENODEV;
+	chip = i2c_get_clientdata(client);
+	if (!chip)
+		return -ENODEV;
 
 	if (chip->no_pdata)
 		kfree(chip->pdata);
@@ -298,9 +313,9 @@ int FL_Enable(void)
 
 	buf[0] = 10;
 	if (gIsTorch[gDuty] == 1)
-		buf[1] = 0x71;
+		buf[1] = 0x22; /* OPPO 15131 LM3642 torch */
 	else
-		buf[1] = 0x77;
+		buf[1] = 0x23; /* OPPO 15131 LM3642 flash */
 	LM3642_write_reg(LM3642_i2c_client, buf[0], buf[1]);
 	PK_DBG(" FL_Enable line=%d\n", __LINE__);
 	return 0;
