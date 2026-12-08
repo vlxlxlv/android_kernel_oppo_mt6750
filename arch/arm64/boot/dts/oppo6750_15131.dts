@@ -335,6 +335,7 @@
 	};
 
 	msensor@12 {
+		compatible = "mediatek,akm09911";
 		i2c_num = <1>;
 		i2c_addr = <0x12 0 0 0>;
 		direction = <4>;
@@ -358,13 +359,14 @@
 		is_batch_supported = <0>;
 	};
 
-	alsps@48 {
+	alsps@60 {
+		compatible = "mediatek,cm36686";
 		pinctrl-names = "pin_default", "pin_cfg";
 		pinctrl-0 = <&alsps_intpin_default>;
 		pinctrl-1 = <&alsps_intpin_cfg>;
 		status = "okay";
 		i2c_num			= <1>;
-		i2c_addr		= <0x48 0 0 0>;
+		i2c_addr		= <0x60 0 0 0>;
 		polling_mode_ps		= <0>;
 		polling_mode_als	= <1>;
 		power_id		= <0xffff>;
