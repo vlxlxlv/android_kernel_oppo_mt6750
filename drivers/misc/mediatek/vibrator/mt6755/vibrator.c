@@ -46,10 +46,9 @@ static int debug_enable_vib_hal = 1;
 void vibr_Enable_HW(void)
 {
 #ifdef CONFIG_MTK_PMIC_CHIP_MT6353
-	struct vibrator_hw *hw = get_cust_vibrator_dtsi();
 	pmic_set_register_value(PMIC_LDO_VIBR_LP_MODE, 0);
-	if (hw)
-		pmic_set_register_value(PMIC_RG_VIBR_VOSEL, hw->vib_vol);
+	if (pvib_cust)
+		pmic_set_register_value(PMIC_RG_VIBR_VOSEL, pvib_cust->vib_vol);
 	pmic_set_register_value(PMIC_LDO_VIBR_EN, 1);     /* [bit 1]: VIBR_EN,  1=enable */
 #else
 	pmic_set_register_value(MT6351_PMIC_RG_VIBR_EN, 1);	/* [bit 1]: VIBR_EN,  1=enable */
