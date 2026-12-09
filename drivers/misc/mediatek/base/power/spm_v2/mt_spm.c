@@ -1046,14 +1046,14 @@ int spm_load_pcm_firmware(struct platform_device *pdev)
 				if (addr_2nd == (pdesc->size - 3))
 					*(u16 *) &pdesc->size = addr_2nd;
 				else
-					BUG();
+					pr_err("spm: addr_2nd mismatch (%u vs %u)\n", addr_2nd, pdesc->size);
 			}
 		}
 	}
 #endif
 
 	if (spm_fw_count == check_spm_fw_count) {
-		vcorefs_late_init_dvfs();
+		/* vcorefs_late_init_dvfs(); */
 		dyna_load_pcm_done = 1;
 	}
 #else
@@ -1068,21 +1068,16 @@ int spm_load_pcm_firmware_nodev(void)
 #if defined(CONFIG_MTK_PMIC_CHIP_MT6353) && defined(CONFIG_ARCH_MT6755)
 	u32 segment = get_devinfo_with_index(21) & 0xFF;
 
-	if ((segment == 0xC1) || (segment == 0xC5) ||
-			(segment == 0xC2) || (segment == 0xC6) ||
-			(segment == 0x82) || (segment == 0x86))
-		use_new_spmfw = 1;
-	else
-		use_new_spmfw = 0;
-
+	/* OPPO 15131 vendor ships pcm_*_m.bin firmware */
+	use_new_spmfw = 0;
 	spm_crit2("#@# %s(%d) use_new_spmfw %d, segment 0x%x\n", __func__, __LINE__, use_new_spmfw, segment);
 #endif
 
-	if (spm_fw_count == -1) {
+	if (!dyna_load_pcm_done && pspmdev) {
 		spm_fw_count = 0;
 		spm_load_pcm_firmware(pspmdev);
 	} else
-		spm_crit2("spm_fw_count = %d\n", spm_fw_count);
+		spm_crit2("spm_fw_count = %d, done = %d\n", spm_fw_count, dyna_load_pcm_done);
 	return 0;
 }
 
@@ -1400,6 +1395,8 @@ static int spm_probe(struct platform_device *pdev)
 					if (ret) {
 						ret2 = of_property_read_u32_index(child_np, "pins",
 								i, &pinfunc);
+						if (!ret2)
+							ret = 0;
 					}
 					if (ret2)
 						return ret2;
@@ -1447,6 +1444,19 @@ static struct platform_driver spm_dev_drv = {
 		   },
 };
 #endif
+
+static int spm_fw_autoload_retries = 8;
+static void spm_fw_autoload_fn(struct work_struct *work);
+static DECLARE_DELAYED_WORK(spm_fw_autoload_work, spm_fw_autoload_fn);
+
+static void spm_fw_autoload_fn(struct work_struct *work)
+{
+	if (dyna_load_pcm_done)
+		return;
+	spm_load_pcm_firmware_nodev();
+	if (!dyna_load_pcm_done && --spm_fw_autoload_retries > 0)
+		schedule_delayed_work(&spm_fw_autoload_work, msecs_to_jiffies(5000));
+}
 
 int spm_module_late_init(void)
 {
@@ -1521,6 +1531,7 @@ int spm_module_late_init(void)
 		goto err2;
 	}
 
+	schedule_delayed_work(&spm_fw_autoload_work, msecs_to_jiffies(25000));
 	return 0;
 
 err2:
