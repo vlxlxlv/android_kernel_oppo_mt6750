@@ -169,8 +169,8 @@ ktime_t max[NR_SET_V_F];
 #define PLL_SETTLE_TIME         (20)
 
 /* for DVFS OPP table LL/FY */
-#define CPU_DVFS_FREQ0_LL_6353   (1222000)	/* KHz */
-#define CPU_DVFS_FREQ1_LL_6353   (1053000)	/* KHz */
+#define CPU_DVFS_FREQ0_LL_6353   (1144000)	/* KHz */
+#define CPU_DVFS_FREQ1_LL_6353   (1014000)	/* KHz */
 #define CPU_DVFS_FREQ2_LL_6353    (871000)	/* KHz */
 #define CPU_DVFS_FREQ3_LL_6353    (689000)	/* KHz */
 #define CPU_DVFS_FREQ4_LL_6353    (598000)	/* KHz */
@@ -179,8 +179,8 @@ ktime_t max[NR_SET_V_F];
 #define CPU_DVFS_FREQ7_LL_6353    (156000)	/* KHz */
 
 /* for DVFS OPP table L/FY */
-#define CPU_DVFS_FREQ0_L_6353    (1794000)	/* KHz */
-#define CPU_DVFS_FREQ1_L_6353    (1651000)	/* KHz */
+#define CPU_DVFS_FREQ0_L_6353    (1703000)	/* KHz */
+#define CPU_DVFS_FREQ1_L_6353    (1573000)	/* KHz */
 #define CPU_DVFS_FREQ2_L_6353    (1430000)	/* KHz */
 #define CPU_DVFS_FREQ3_L_6353    (1287000)	/* KHz */
 #define CPU_DVFS_FREQ4_L_6353    (1027000)	/* KHz */
@@ -745,7 +745,7 @@ static struct mt_cpu_freq_info opp_tbl_little_e3_0[] = {
 
 /* CPU LEVEL 0 of L, FY segment */
 static struct mt_cpu_freq_info opp_tbl_big_e0_0[] = {
-	OP(CPU_DVFS_FREQ0_L_6353, 118750),
+	OP(CPU_DVFS_FREQ0_L_6353, 117500),
 	OP(CPU_DVFS_FREQ1_L_6353, 113750),
 	OP(CPU_DVFS_FREQ2_L_6353, 110000),
 	OP(CPU_DVFS_FREQ3_L_6353, 100000),
