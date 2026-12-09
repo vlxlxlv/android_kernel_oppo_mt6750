@@ -94,10 +94,12 @@ static bool slp_check_mtcmos_pll = 1;
 
 static u32 slp_spm_flags = {
 #if !defined(CONFIG_FPGA_EARLY_PORTING)
-#if 0
+#if 1 /* OPPO 15131 MT6353: safe SPM suspend without CPU/INFRA/VCORE power-cut SOD */
 	SPM_FLAG_DIS_CPU_PDN  |
 	SPM_FLAG_DIS_INFRA_PDN |
 	SPM_FLAG_DIS_DDRPHY_PDN |
+	SPM_FLAG_DIS_VCORE_DVS |
+	SPM_FLAG_DIS_VCORE_DFS |
 	SPM_FLAG_DIS_DPD |
 	SPM_FLAG_DIS_BUS_CLOCK_OFF |
 	SPM_FLAG_DIS_VPROC_VSRAM_DVS
@@ -132,13 +134,14 @@ static u32 slp_spm_flags = {
 #if SLP_SLEEP_DPIDLE_EN
 /* sync with mt_idle.c spm_deepidle_flags setting */
 static u32 slp_spm_deepidle_flags = {
-	#if defined(CONFIG_ARCH_MT6797)
+	SPM_FLAG_DIS_CPU_PDN  |
+	SPM_FLAG_DIS_INFRA_PDN |
+	SPM_FLAG_DIS_DDRPHY_PDN |
 	SPM_FLAG_DIS_VCORE_DVS |
 	SPM_FLAG_DIS_VCORE_DFS |
-	SPM_FLAG_DIS_SYSRAM_SLEEP
-	#else
-	0
-	#endif
+	SPM_FLAG_DIS_DPD |
+	SPM_FLAG_DIS_BUS_CLOCK_OFF |
+	SPM_FLAG_DIS_VPROC_VSRAM_DVS
 };
 #endif
 
